@@ -1,0 +1,8 @@
+﻿Testing API endpoint: http://localhost:8085/predict-disease
+
+Γ£à API Response Received Successfully!
+Disease Detected: Healthy Corn
+Confidence: 91.0%
+Severity: None
+Organic Treatment: Healthy! Ensure adequate nitrogen (90-120 kg/ha). Water at base to prevent leaf wetness....
+Chemical Solution: No treatment needed. Apply balanced NPK as needed....

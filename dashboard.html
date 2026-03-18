@@ -1,0 +1,3076 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SmartCrop Dashboard | à®µà®¿à®µà®šà®¾à®¯ à®‰à®¤à®µà®¿à®¯à®¾à®³à®©à¯</title>
+    <meta name="description"
+        content="Active assistance dashboard for farmers - Tamil/English bilingual crop advisory system" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg: #000000;
+            --bg2: #0a0a0a;
+            --card: rgba(255, 255, 255, .04);
+            --border: rgba(255, 255, 255, .08);
+            --green: #1b5e20;
+            --green2: #2e7d32;
+            --lime: #4caf50;
+            --amber: #ffb300;
+            --sky: #03a9f4;
+            --red: #f44336;
+            --purple: #9c27b0;
+            --orange: #ff9800;
+            --teal: #00bcd4;
+            --text: #ffffff;
+            --muted: #888888;
+            --white: #ffffff;
+        }
+
+        /* ── Voice AI Wave Bars ── */
+        .va-wbar {
+            width: 3px;
+            border-radius: 2px;
+            background: linear-gradient(to top, #00c853, #00bfa5);
+            animation: va-wavebar .8s ease-in-out infinite;
+        }
+
+        .va-wbar:nth-child(2) {
+            animation-delay: .1s
+        }
+
+        .va-wbar:nth-child(3) {
+            animation-delay: .2s
+        }
+
+        .va-wbar:nth-child(4) {
+            animation-delay: .3s
+        }
+
+        .va-wbar:nth-child(5) {
+            animation-delay: .4s
+        }
+
+        @keyframes va-wavebar {
+
+            0%,
+            100% {
+                height: 4px
+            }
+
+            50% {
+                height: 18px
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', 'Noto Sans Tamil', 'Noto Sans Kannada', 'Noto Sans Telugu', 'Noto Sans Malayalam', sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* Force Google Translate font tags to inherit styles perfectly, EXCEPT for Material Icons */
+        font {
+            font-size: inherit !important;
+            font-family: inherit;
+            line-height: inherit;
+            font-weight: inherit;
+        }
+
+        .material-icons-round font,
+        .material-icons-round {
+            font-family: 'Material Icons Round' !important;
+            font-size: inherit;
+        }
+
+        /* Scale down base font exactly when translated because Indian scripts are naturally taller/bulkier than English Outfit */
+        html.translated-ltr body {
+            font-size: 0.90rem;
+        }
+
+        /* Adjust specific heavy titles when translated to look English-sized */
+        html.translated-ltr .sec-title,
+        html.translated-ltr .card-title,
+        html.translated-ltr .sum-lbl,
+        html.translated-ltr .nav-item {
+            font-size: 90% !important;
+            line-height: 1.4;
+        }
+
+        /* ── TOPBAR ── */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 28px;
+            background: rgba(8, 15, 9, .92);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 200;
+        }
+
+        .topbar-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .topbar-logo .icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #43A047, #1B5E20);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .topbar-logo h1 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--white);
+        }
+
+        .topbar-logo h1 em {
+            color: var(--lime);
+            font-style: normal;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .lang-toggle {
+            background: rgba(129, 199, 132, .1);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 5px 12px;
+            font-size: 13px;
+            color: var(--lime);
+            cursor: pointer;
+            font-family: 'Outfit', 'Noto Sans Tamil', sans-serif;
+            font-weight: 500;
+            transition: all .2s;
+            outline: none;
+            /* Hide default arrow and use custom one */
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238BC34A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 6px center;
+            background-size: 14px;
+            padding-right: 24px;
+            /* Space for the custom arrow */
+        }
+
+        .lang-toggle option {
+            background: #080f09;
+            color: #E8F5E9;
+            font-size: 14px;
+        }
+
+        .lang-toggle:hover {
+            background: rgba(129, 199, 132, .2);
+        }
+
+        .live-badge {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(76, 175, 80, .12);
+            border: 1px solid rgba(76, 175, 80, .25);
+            border-radius: 20px;
+            padding: 5px 12px;
+            font-size: 11px;
+            color: var(--lime);
+        }
+
+        .pulse {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #4CAF50;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .25
+            }
+        }
+
+        /* ── GPS BAR ── */
+        .gps-bar {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 8px 28px;
+            background: rgba(255, 183, 0, .04);
+            border-bottom: 1px solid rgba(255, 183, 0, .12);
+            flex-wrap: wrap;
+            min-height: 48px;
+            transition: all .3s;
+        }
+
+        .gps-bar.gps-active {
+            background: rgba(46, 125, 50, .08);
+            border-bottom-color: rgba(129, 199, 132, .25);
+        }
+
+        .gps-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: rgba(255, 179, 0, .15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .gps-icon .material-icons-round {
+            color: var(--amber);
+            font-size: 17px;
+        }
+
+        .gps-icon.gps-set {
+            background: rgba(76, 175, 80, .18);
+        }
+
+        .gps-icon.gps-set .material-icons-round {
+            color: var(--lime);
+        }
+
+        #gps-text {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .gps-city {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--white);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .gps-coords {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 1px;
+            font-family: monospace;
+            letter-spacing: .5px;
+        }
+
+        #btn-gps {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: linear-gradient(135deg, #43A047, #1B5E20);
+            border: none;
+            border-radius: 8px;
+            padding: 7px 14px;
+            color: #fff;
+            font-family: 'Outfit';
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        #btn-gps:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(46, 125, 50, .4);
+        }
+
+        #btn-gps:disabled {
+            opacity: .6;
+            cursor: default;
+            transform: none;
+        }
+
+        /* ── LAYOUT ── */
+        .shell {
+            display: grid;
+            grid-template-columns: minmax(250px, auto) 1fr;
+            min-height: calc(100vh - 96px);
+        }
+
+        @media(max-width:720px) {
+            .shell {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+            background: var(--bg2);
+            border-right: 1px solid var(--border);
+            padding: 20px 14px;
+        }
+
+        .sidebar-label {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--muted);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 0 8px;
+            margin-bottom: 8px;
+            margin-top: 20px;
+        }
+
+        .sidebar-label:first-child {
+            margin-top: 0;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--muted);
+            transition: all .2s;
+            margin-bottom: 3px;
+            white-space: normal;
+            line-height: 1.3;
+        }
+
+        .nav-item:hover {
+            background: rgba(129, 199, 132, .08);
+            color: var(--white);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, rgba(67, 160, 71, .25), rgba(27, 94, 32, .15));
+            color: var(--lime);
+            border: 1px solid rgba(129, 199, 132, .2);
+        }
+
+        .nav-item .material-icons-round {
+            font-size: 18px;
+        }
+
+        .nav-badge {
+            margin-left: auto;
+            background: rgba(239, 83, 80, .2);
+            color: #ff8a80;
+            border-radius: 10px;
+            padding: 2px 7px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        /* ── CONTENT ── */
+        .content {
+            padding: 24px 28px;
+            overflow-y: auto;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* ── SECTION HEADER ── */
+        .sec-header {
+            margin-bottom: 20px;
+        }
+
+        .sec-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .sec-title .material-icons-round {
+            font-size: 22px;
+        }
+
+        .sec-sub {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        /* ── CARDS ── */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+            backdrop-filter: blur(8px);
+            margin-bottom: 18px;
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--white);
+            margin-bottom: 16px;
+        }
+
+        .card-title .material-icons-round {
+            font-size: 18px;
+        }
+
+        /* ── SUMMARY GRID ── */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        @media(max-width:900px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width:500px) {
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .sum-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px 16px;
+            transition: transform .2s;
+            cursor: default;
+        }
+
+        .sum-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .sum-icon {
+            font-size: 26px;
+            margin-bottom: 8px;
+        }
+
+        .sum-val {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--white);
+        }
+
+        .sum-lbl {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .sum-trend {
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .up {
+            color: #69f0ae;
+        }
+
+        .down {
+            color: #ff5252;
+        }
+
+        /* ── BUTTONS ── */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 18px;
+            font-family: 'Outfit';
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+        }
+
+        .btn-green {
+            background: linear-gradient(135deg, #43A047, #1B5E20);
+            color: #fff;
+        }
+
+        .btn-green:hover {
+            box-shadow: 0 4px 18px rgba(46, 125, 50, .4);
+            transform: translateY(-1px);
+        }
+
+        .btn-purple {
+            background: linear-gradient(135deg, #9C27B0, #4A148C);
+            color: #fff;
+        }
+
+        .btn-purple:hover {
+            box-shadow: 0 4px 18px rgba(156, 39, 176, .4);
+            transform: translateY(-1px);
+        }
+
+        .btn-sky {
+            background: linear-gradient(135deg, #0288D1, #01579B);
+            color: #fff;
+        }
+
+        .btn-amber {
+            background: linear-gradient(135deg, #F9A825, #E65100);
+            color: #fff;
+        }
+
+        .btn:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn .material-icons-round {
+            font-size: 16px;
+        }
+
+        /* ── SPINNER ── */
+        .spin {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, .3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: rot .8s linear infinite;
+        }
+
+        @keyframes rot {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        /* ── FORM ── */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        @media(max-width:560px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .field label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .8px;
+        }
+
+        .field input,
+        .field select {
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid rgba(129, 199, 132, .2);
+            border-radius: 10px;
+            padding: 10px 13px;
+            color: var(--white);
+            font-family: 'Outfit';
+            font-size: 14px;
+            outline: none;
+            transition: all .2s;
+        }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: var(--lime);
+            box-shadow: 0 0 0 3px rgba(129, 199, 132, .08);
+        }
+
+        .field input::placeholder {
+            color: rgba(255, 255, 255, .2);
+        }
+
+        .field select option {
+            background: #1a2e1b;
+            color: var(--white);
+        }
+
+        /* ── PROFIT TRACKER ── */
+        .ledger-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 11px 14px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid var(--border);
+            margin-bottom: 8px;
+            animation: fadeIn .3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateX(-10px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0)
+            }
+        }
+
+        .ledger-label {
+            font-size: 13px;
+            color: var(--text);
+        }
+
+        .ledger-amount {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .income {
+            color: #69f0ae;
+        }
+
+        .expense {
+            color: #ff5252;
+        }
+
+        .profit-box {
+            background: linear-gradient(135deg, rgba(27, 94, 32, .4), rgba(46, 125, 50, .2));
+            border: 1px solid rgba(129, 199, 132, .3);
+            border-radius: 14px;
+            padding: 22px;
+            text-align: center;
+            margin-top: 16px;
+        }
+
+        .profit-label {
+            font-size: 12px;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .profit-amount {
+            font-size: 2.8rem;
+            font-weight: 800;
+        }
+
+        .profit-positive {
+            color: #69f0ae;
+        }
+
+        .profit-negative {
+            color: #ff5252;
+        }
+
+        .mandi-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 179, 0, .1);
+            border: 1px solid rgba(255, 179, 0, .25);
+            border-radius: 20px;
+            padding: 5px 14px;
+            font-size: 12px;
+            color: var(--amber);
+        }
+
+        /* ── RECOVERY TIMELINE ── */
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--green2), transparent);
+        }
+
+        .tl-item {
+            position: relative;
+            margin-bottom: 18px;
+            animation: fadeIn .4s ease;
+        }
+
+        .tl-dot {
+            position: absolute;
+            left: -24px;
+            top: 3px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--green2);
+            border: 2px solid var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .tl-dot.done {
+            background: #69f0ae;
+            color: #1B5E20;
+        }
+
+        .tl-dot.today {
+            background: var(--amber);
+            animation: pulse2 1.5s infinite;
+        }
+
+        @keyframes pulse2 {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 179, 0, .4)
+            }
+
+            50% {
+                box-shadow: 0 0 0 7px rgba(255, 179, 0, 0)
+            }
+        }
+
+        .tl-card {
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 13px 16px;
+        }
+
+        .tl-card.today-card {
+            border-color: rgba(255, 179, 0, .35);
+            background: rgba(255, 179, 0, .07);
+        }
+
+        .tl-day {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .tl-text {
+            font-size: 13px;
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        .tl-ta {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 4px;
+            font-family: 'Noto Sans Tamil', sans-serif;
+        }
+
+        /* ── WEATHER ADVISOR ── */
+        .wx-status {
+            border-radius: 14px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        .wx-ok {
+            background: rgba(76, 175, 80, .15);
+            border: 1px solid rgba(76, 175, 80, .3);
+        }
+
+        .wx-warn {
+            background: rgba(239, 83, 80, .12);
+            border: 1px solid rgba(239, 83, 80, .25);
+        }
+
+        .wx-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .wx-msg {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--white);
+            margin-bottom: 6px;
+        }
+
+        .wx-ta {
+            font-size: 13px;
+            color: var(--muted);
+            font-family: 'Noto Sans Tamil', sans-serif;
+        }
+
+        .forecast-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        @media(max-width:560px) {
+            .forecast-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .fc-chip {
+            background: rgba(41, 182, 246, .07);
+            border: 1px solid rgba(41, 182, 246, .15);
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .fc-rain {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--sky);
+        }
+
+        .fc-time {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 3px;
+        }
+
+        /* ── NEIGHBORHOOD ALERT ── */
+        .neighbor-map {
+            background: rgba(206, 147, 216, .05);
+            border: 1px solid rgba(206, 147, 216, .2);
+            border-radius: 14px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .neighbor-map .big {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--purple);
+        }
+
+        .neighbor-map .lbl {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .farmer-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(206, 147, 216, .1);
+            border: 1px solid rgba(206, 147, 216, .25);
+            border-radius: 20px;
+            padding: 5px 14px;
+            font-size: 12px;
+            color: var(--purple);
+            margin: 4px;
+        }
+
+        .alert-box {
+            background: rgba(239, 83, 80, .1);
+            border: 1px solid rgba(239, 83, 80, .3);
+            border-radius: 12px;
+            padding: 16px;
+            margin-top: 14px;
+        }
+
+        .alert-box .al-en {
+            font-size: 13px;
+            color: var(--text);
+            margin-bottom: 6px;
+        }
+
+        .alert-box .al-ta {
+            font-size: 12px;
+            color: var(--muted);
+            font-family: 'Noto Sans Tamil', sans-serif;
+        }
+
+        /* ── ERRORS ── */
+        .err-box {
+            display: none;
+            background: rgba(239, 83, 80, .1);
+            border: 1px solid rgba(239, 83, 80, .25);
+            border-radius: 10px;
+            padding: 11px 16px;
+            font-size: 12px;
+            color: #EF9A9A;
+            margin-top: 12px;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ── MISC ── */
+        .divider {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 18px 0;
+        }
+
+        .tag {
+            display: inline-block;
+            background: rgba(129, 199, 132, .12);
+            border: 1px solid rgba(129, 199, 132, .2);
+            border-radius: 6px;
+            padding: 2px 9px;
+            font-size: 11px;
+            color: var(--lime);
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+
+        .tag.amber {
+            background: rgba(255, 179, 0, .1);
+            border-color: rgba(255, 179, 0, .2);
+            color: var(--amber);
+        }
+
+        .tag.red {
+            background: rgba(239, 83, 80, .1);
+            border-color: rgba(239, 83, 80, .2);
+            color: #ff8a80;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .empty-state .material-icons-round {
+            font-size: 36px;
+            color: rgba(165, 214, 167, .3);
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        /* ── EXTRA BUTTONS ── */
+        .btn-red {
+            background: linear-gradient(135deg, #c62828, #b71c1c);
+            color: #fff;
+        }
+
+        .btn-red:hover {
+            box-shadow: 0 4px 18px rgba(198, 40, 40, .4);
+            transform: translateY(-1px);
+        }
+
+        .btn-lime {
+            background: linear-gradient(135deg, #43A047, #1B5E20);
+            color: #fff;
+        }
+
+        .btn-lime:hover {
+            box-shadow: 0 4px 18px rgba(46, 125, 50, .4);
+            transform: translateY(-1px);
+        }
+
+        /* Symptom Checker checkboxes */
+        .symptom-check {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--text);
+            user-select: none;
+            transition: all 0.2s;
+        }
+
+        .symptom-check:hover {
+            border-color: var(--lime);
+            background: rgba(139, 195, 74, .08);
+        }
+
+        .symptom-check input {
+            accent-color: var(--lime);
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .symptom-check input:checked~span {
+            color: var(--lime);
+            font-weight: 600;
+        }
+
+
+        /* ── IMAGE UPLOAD ZONE ── */
+        #disease-image-upload {
+            display: none;
+        }
+
+        .image-preview {
+            border: 2px dashed rgba(239, 83, 80, .35);
+            border-radius: 14px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all .25s;
+            margin-bottom: 14px;
+            position: relative;
+            min-height: 140px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .image-preview:hover {
+            border-color: rgba(239, 83, 80, .6);
+            background: rgba(239, 83, 80, .04);
+        }
+
+        .image-preview.has-img {
+            border-style: solid;
+            border-color: rgba(76, 175, 80, .4);
+        }
+
+        .image-preview img {
+            max-height: 180px;
+            border-radius: 10px;
+            object-fit: cover;
+        }
+
+        .image-preview .material-icons-round {
+            font-size: 36px;
+            color: rgba(239, 83, 80, .4);
+        }
+
+        /* ── RESULT CHIPS ── */
+        .advisor-chip,
+        .scanner-chip {
+            border-radius: 14px;
+            padding: 18px 20px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .advisor-chip {
+            background: linear-gradient(135deg, rgba(27, 94, 32, .4), rgba(46, 125, 50, .15));
+            border: 1px solid rgba(129, 199, 132, .3);
+        }
+
+        .scanner-chip {
+            background: linear-gradient(135deg, rgba(198, 40, 40, .2), rgba(183, 28, 28, .1));
+            border: 1px solid rgba(239, 83, 80, .3);
+        }
+
+        .chip-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--white);
+            margin-bottom: 6px;
+        }
+
+        .chip-sub {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .chip-ta {
+            font-size: 12px;
+            color: var(--muted);
+            font-family: 'Noto Sans Tamil', sans-serif;
+            margin-top: 4px;
+        }
+
+        /* ── CROP ADVISOR FORM ── */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        @media(max-width:500px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .field label {
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+
+        .field input,
+        .field select {
+            background: rgba(255, 255, 255, .06);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 9px 12px;
+            color: var(--white);
+            font-family: 'Outfit';
+            font-size: 13px;
+            outline: none;
+            transition: border-color .2s;
+            width: 100%;
+        }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: var(--green);
+        }
+
+        .field select option {
+            background: #1a2e1b;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+        <div class="topbar-logo">
+            <div class="icon notranslate" translate="no">🌱</div>
+            <h1 translate="no" class="notranslate">Cultivex <em>AI</em> | <span>Universal Assistant</span></h1>
+        </div>
+        <div class="topbar-right">
+            <!-- Hidden original Google widget -->
+            <div id="google_translate_element" style="display:none;"></div>
+
+            <!-- Custom Language Dropdown Styled like a Button -->
+            <select class="lang-toggle notranslate" translate="no" id="custom-lang-selector"
+                onchange="changeLanguageByCookie(this.value)">
+                <option value="en">English</option>
+                <option value="ta">à®¤à®®à®¿à®´à¯</option>
+                <option value="hi">à¤¹à¤¿à¤‚à¤¦à¥€</option>
+                <option value="te">à°¤à±†à°²à±à°—à±</option>
+                <option value="ml">à´®à´²à´¯à´¾à´³à´‚</option>
+                <option value="kn">à²•à²¨à³à²¨à²¡</option>
+                <option value="mr">à¤®à¤°à¤¾à¤ à¥€</option>
+                <option value="bn">à¦¬à¦¾à¦‚à¦²à¦¾</option>
+                <option value="gu">àª—à«àªœàª°àª¾àª¤à«€</option>
+                <option value="ur">Ø§Ø±Ø¯Ùˆ</option>
+            </select>
+            <script>
+                // Instantly sync dropdown visual name with cookie perfectly
+                (function () {
+                    const match = document.cookie.match(/googtrans=\/.*\/([^;]+)|googtrans=([^;]+)/);
+                    if (match) {
+                        let lang = match[1] || match[2];
+                        if (lang && lang.includes('/')) lang = lang.split('/').pop();
+                        const sel = document.getElementById('custom-lang-selector');
+                        if (sel && sel.querySelector(`option[value="${lang}"]`)) {
+                            sel.value = lang;
+                        }
+                    }
+                })();
+            </script>
+            <div class="live-badge" style="margin-left:10px;"><span class="pulse"></span><span>API Live</span></div>
+        </div>
+    </div>
+
+    <!-- GPS BAR -->
+    <div class="gps-bar" id="gps-bar">
+        <div class="gps-icon" id="gps-icon">
+            <span class="material-icons-round notranslate" translate="no">location_searching</span>
+        </div>
+        <div id="gps-text">
+            <div class="gps-city" id="gps-city" data-i18n="gps_placeholder">Click "Fetch Location" to enable all
+                features</div>
+        </div>
+        <button id="btn-edit-loc" onclick="editLocation()"
+            style="display:none; width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,0.15); border:none; color:#fff; cursor:pointer; align-items:center; justify-content:center; margin-right:8px; transition:0.2s;"
+            title="Manually Set City">
+            <span class="material-icons-round notranslate" translate="no" style="font-size:16px">edit</span>
+        </button>
+        <button id="btn-gps" onclick="fetchGPS()">
+            <span class="material-icons-round notranslate" translate="no" id="gps-btn-icon"
+                style="font-size:15px">my_location</span>
+            <span id="gps-btn-text" data-i18n="btn_fetch_gps">Fetch Location</span>
+        </button>
+    </div>
+
+    <!-- SHELL -->
+    <div class="shell">
+
+        <!-- SIDEBAR -->
+        <div class="sidebar">
+            <div class="sidebar-label" id="sidebar-lbl-dashboard">Dashboard</div>
+
+            <div class="nav-item active" onclick="goto('home')" id="nav-home">
+                <span class="material-icons-round notranslate" translate="no">dashboard</span>
+                <span>Overview</span>
+            </div>
+
+            <div class="sidebar-label" id="sidebar-lbl-active">Active Features</div>
+
+            <div class="nav-item" onclick="goto('weather')" id="nav-weather">
+                <span class="material-icons-round notranslate" translate="no">cloud</span>
+                <span>Weather Advisor</span>
+            </div>
+            <div class="nav-item" onclick="goto('recovery')" id="nav-recovery">
+                <span class="material-icons-round notranslate" translate="no">healing</span>
+                <span>Recovery Plan</span>
+            </div>
+            <div class="nav-item" onclick="goto('profit')" id="nav-profit">
+                <span class="material-icons-round notranslate" translate="no">account_balance_wallet</span>
+                <span>Farm Ledger</span>
+            </div>
+            <div class="nav-item" onclick="goto('alert')" id="nav-alert">
+                <span class="material-icons-round notranslate" translate="no">notifications_active</span>
+                <span>Neighbor Alert</span>
+                <span class="nav-badge">NEW</span>
+            </div>
+
+            <div class="sidebar-label" id="sidebar-lbl-tools">AI Tools</div>
+            <div class="nav-item" onclick="goto('voice')" id="nav-voice"
+                style="background: rgba(139, 195, 74, 0.15); border-left: 3px solid var(--lime);">
+                <span class="material-icons-round notranslate" translate="no" style="color:var(--lime)">mic</span>
+                <span>Voice Assistant</span>
+
+                <span class="nav-badge" style="background:var(--lime);color:#0d1b10;">NEW</span>
+            </div>
+            <div class="nav-item" onclick="goto('crop')" id="nav-crop">
+                <span class="material-icons-round notranslate" translate="no">agriculture</span>
+                <span>Crop Advisor</span>
+
+            </div>
+            <div class="nav-item" onclick="goto('disease')" id="nav-disease">
+                <span class="material-icons-round notranslate" translate="no">biotech</span>
+                <span>Disease Scanner</span>
+
+            </div>
+            <div class="nav-item" onclick="goto('symptom')" id="nav-symptom">
+                <span class="material-icons-round notranslate" translate="no">troubleshoot</span>
+                <span>Symptom Checker</span>
+            </div>
+        </div>
+
+        <!-- CONTENT -->
+        <div class="content">
+
+            <!-- â•â• HOME OVERVIEW â•â• -->
+            <div class="page active" id="page-home">
+                <div class="sec-header">
+                    <div class="sec-title"><span class="material-icons-round notranslate" translate="no"
+                            style="color:var(--lime)">dashboard</span>
+                        <span>Active Assistance Dashboard</span>
+
+                    </div>
+                    <div class="sec-sub">All your farm intelligence in one place — <strong id="date-en"></strong>
+                    </div>
+
+                </div>
+
+                <!-- Summary Cards -->
+                <div class="summary-grid">
+                    <div class="sum-card" onclick="goto('weather')">
+                        <div class="sum-icon notranslate" translate="no">ðŸŒ¦ï¸</div>
+                        <div class="sum-val" id="sum-wx">—</div>
+                        <div class="sum-lbl">48hr Rain Forecast</div>
+
+                        <div class="sum-trend" id="sum-wx-trend"></div>
+                    </div>
+                    <div class="sum-card" onclick="goto('profit')">
+                        <div class="sum-icon notranslate" translate="no">💰</div>
+                        <div class="sum-val" id="sum-profit">₹0</div>
+                        <div class="sum-lbl">Projected Profit</div>
+
+                        <div class="sum-trend" id="sum-profit-trend"></div>
+                    </div>
+                    <div class="sum-card" onclick="goto('alert')">
+                        <div class="sum-icon notranslate" translate="no">ðŸ””</div>
+                        <div class="sum-val" id="sum-neighbors">—</div>
+                        <div class="sum-lbl">Nearby Farmers</div>
+
+                        <div class="sum-trend up">within 10km</div>
+                    </div>
+                    <div class="sum-card" onclick="goto('recovery')">
+                        <div class="sum-icon notranslate" translate="no">🌿</div>
+                        <div class="sum-val">7 <span style="font-size:14px">days</span></div>
+                        <div class="sum-lbl">Recovery Roadmap</div>
+
+                        <div class="sum-trend up">View plan â†’</div>
+                    </div>
+                </div>
+
+                <!-- Quick Access -->
+                <div class="card">
+                    <div class="card-title"><span class="material-icons-round notranslate" translate="no"
+                            style="color:var(--lime)">bolt</span>
+                        <span>Quick Actions</span>
+
+                    </div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap">
+                        <button class="btn btn-sky" onclick="runWeatherCheck()">
+                            <span class="material-icons-round notranslate" translate="no">cloud_sync</span>
+                            <span>Check Fertilizer Schedule</span>
+
+                        </button>
+                        <button class="btn btn-purple" onclick="goto('alert')">
+                            <span class="material-icons-round notranslate" translate="no">wifi_tethering</span>
+                            <span>Send Neighbor Alert</span>
+
+                        </button>
+                        <button class="btn btn-amber" onclick="goto('profit')">
+                            <span class="material-icons-round notranslate" translate="no">trending_up</span>
+                            <span>Check Mandi Price</span>
+
+                        </button>
+                    </div>
+                    <div id="quick-wx-result" style="margin-top:14px;display:none"></div>
+                </div>
+
+                <!-- â•â• PREDICTION ANALYTICS â•â• -->
+                <div id="analytics-section" style="margin-top:40px;">
+                    <style>
+                        .analytics-tabs {
+                            display: flex;
+                            gap: 10px;
+                            margin-bottom: 20px;
+                            flex-wrap: wrap;
+                        }
+
+                        .tab-btn {
+                            background: var(--card);
+                            border: 1px solid var(--border);
+                            color: var(--muted);
+                            padding: 8px 16px;
+                            border-radius: 20px;
+                            font-size: 13px;
+                            font-weight: 600;
+                            cursor: pointer;
+                            transition: all .2s;
+                        }
+
+                        .tab-btn.active,
+                        .tab-btn:hover {
+                            background: var(--green);
+                            color: var(--text);
+                            border-color: var(--lime);
+                        }
+
+                        .an-grid {
+                            display: grid;
+                            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                            gap: 15px;
+                            margin-bottom: 20px;
+                        }
+
+                        .an-card {
+                            background: var(--card);
+                            border: 1px solid var(--border);
+                            padding: 16px;
+                            border-radius: 14px;
+                            position: relative;
+                            overflow: hidden;
+                        }
+
+                        .an-card::before {
+                            content: '';
+                            position: absolute;
+                            top: 0;
+                            left: 0;
+                            right: 0;
+                            height: 3px;
+                            background: linear-gradient(90deg, var(--lime), transparent);
+                            opacity: 0.5;
+                        }
+
+                        .an-title {
+                            font-size: 12px;
+                            color: var(--muted);
+                            text-transform: uppercase;
+                            letter-spacing: 1px;
+                            margin-bottom: 10px;
+                            display: flex;
+                            align-items: center;
+                            gap: 6px;
+                        }
+
+                        .an-val {
+                            font-size: 24px;
+                            font-weight: 800;
+                            color: var(--white);
+                            line-height: 1;
+                            margin-bottom: 8px;
+                        }
+
+                        .an-trend {
+                            font-size: 11px;
+                            color: var(--lime);
+                            display: flex;
+                            align-items: center;
+                            gap: 4px;
+                        }
+
+                        .an-trend.down {
+                            color: #ff5252;
+                        }
+
+                        /* History table */
+                        .history-list {
+                            display: flex;
+                            flex-direction: column;
+                            gap: 10px;
+                        }
+
+                        .history-item {
+                            background: rgba(0, 0, 0, 0.2);
+                            border-left: 3px solid var(--lime);
+                            padding: 14px;
+                            border-radius: 4px 8px 8px 4px;
+                            display: flex;
+                            justify-content: space-between;
+                            align-items: flex-start;
+                            gap: 15px;
+                        }
+
+                        .hi-text {
+                            font-size: 13px;
+                            color: var(--text);
+                            flex: 1;
+                        }
+
+                        .hi-text strong {
+                            color: var(--lime);
+                            display: flex;
+                            align-items: center;
+                            gap: 4px;
+                            font-size: 11px;
+                            text-transform: uppercase;
+                            letter-spacing: 0.5px;
+                            margin-bottom: 6px;
+                        }
+
+                        .hi-time {
+                            font-size: 11px;
+                            color: var(--muted);
+                            white-space: nowrap;
+                        }
+                    </style>
+                    <div class="sec-header">
+                        <div class="sec-title"><span class="material-icons-round notranslate" translate="no"
+                                style="color:var(--lime)">insights</span>
+                            <span>Prediction Analytics</span>
+                        </div>
+                        <div class="sec-sub">AI-driven usage trends and predicted outcomes from your farm data</div>
+                    </div>
+
+                    <div class="analytics-tabs">
+                        <button class="tab-btn active" onclick="switchAnalyticsTab(this, 'Daily')">Daily
+                            Prediction</button>
+                        <button class="tab-btn" onclick="switchAnalyticsTab(this, 'Weekly')">Weekly Prediction</button>
+                        <button class="tab-btn" onclick="switchAnalyticsTab(this, 'Monthly')">Monthly
+                            Prediction</button>
+                        <button class="tab-btn" onclick="switchAnalyticsTab(this, 'Yearly')">Yearly Prediction</button>
+                    </div>
+
+                    <!-- Prediction Grid -->
+                    <div class="an-grid" id="analytics-grid">
+                        <!-- Populated by JS -->
+                    </div>
+
+                    <!-- Voice Assistant History -->
+                    <div class="card" style="margin-top:20px;">
+                        <div class="card-title">
+                            <span class="material-icons-round notranslate" translate="no"
+                                style="color:var(--sky)">record_voice_over</span>
+                            Voice Assistant History
+                        </div>
+                        <div class="history-list" id="voice-history-list">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <script>
+                        const analyticsData = {
+                            'Daily': {
+                                disease: { val: '12 Checks', trend: '↑ 2 from yesterday', dir: 'up', icon: 'biotech' },
+                                weather: { val: 'Safe', trend: 'No bad weather expected', dir: 'up', icon: 'cloud' },
+                                mandi: { val: '+2.4%', trend: '↑ Tomato prices rising', dir: 'up', icon: 'trending_up' },
+                                recovery: { val: 'Day 2/7', trend: 'On track to full recovery', dir: 'up', icon: 'healing' },
+                                profit: { val: '₹1,250', trend: '↑ ₹150 profit margin today', dir: 'up', icon: 'account_balance_wallet' }
+                            },
+                            'Weekly': {
+                                disease: { val: '45 Checks', trend: '↑ 12% vs last week', dir: 'up', icon: 'biotech' },
+                                weather: { val: 'Clear Window', trend: 'Saved 2 fertilizer runs', dir: 'up', icon: 'cloud' },
+                                mandi: { val: '+5.1%', trend: '↑ Best time to sell within 3 days', dir: 'up', icon: 'trending_up' },
+                                recovery: { val: '80% Success', trend: '↑ 4 crops cured', dir: 'up', icon: 'healing' },
+                                profit: { val: '₹8,400', trend: '↑ ₹1,200 vs last week', dir: 'up', icon: 'account_balance_wallet' }
+                            },
+                            'Monthly': {
+                                disease: { val: '180 Checks', trend: '↓ Early blight contained', dir: 'up', icon: 'biotech' },
+                                weather: { val: '15% Optimized', trend: 'Water usage optimized by 15%', dir: 'up', icon: 'cloud' },
+                                mandi: { val: 'Avg. ₹45/kg', trend: 'Market stabilized', dir: 'up', icon: 'trending_up' },
+                                recovery: { val: '12 Plans', trend: 'All roadmap goals met', dir: 'up', icon: 'healing' },
+                                profit: { val: '₹32,500', trend: 'Projected 5% growth margin', dir: 'up', icon: 'account_balance_wallet' }
+                            },
+                            'Yearly': {
+                                disease: { val: '1,240 Checks', trend: '↑ pest outbreak prevented', dir: 'up', icon: 'biotech' },
+                                weather: { val: 'Resilient', trend: 'Protected against monsoon changes', dir: 'up', icon: 'cloud' },
+                                mandi: { val: '+12.4%', trend: 'Beat yearly price average', dir: 'up', icon: 'trending_up' },
+                                recovery: { val: '144 Plans', trend: 'Zero total crop loss', dir: 'up', icon: 'healing' },
+                                profit: { val: '₹4.1 Lakhs', trend: '↑ 18% increase vs last year', dir: 'up', icon: 'account_balance_wallet' }
+                            }
+                        };
+
+                        const mockVoiceHistory = [
+                            { q: "What is the best crop for sandy soil?", a: "For sandy soils around your region, groundnuts and millets like Ragi are excellent choices because they thrive in well-draining conditions...", time: "2 mins ago" },
+                            { q: "When should I apply fertilizer based on rain?", a: "Current forecast shows 48 hr rain prediction. Wait 2 days before applying urea to prevent runoff and ensure maximum absorption.", time: "Yesterday, 4:30 PM" },
+                            { q: "Current tomato prices in Bangalore mandi?", a: "Tomato prices are currently averaging ₹45 per kg with a slight upward trend. Recommended to hold for 2 more days.", time: "Yesterday, 9:15 AM" },
+                            { q: "How to treat powdery mildew early?", a: "Apply a light spray of Neem oil (5ml/L) and ensure good air circulation. Remove infected leaves immediately.", time: "Mon, 10:00 AM" }
+                        ];
+
+                        function renderVoiceHistory() {
+                            const list = document.getElementById('voice-history-list');
+                            list.innerHTML = mockVoiceHistory.map(h => `
+                            <div class="history-item">
+                                <div class="hi-text">
+                                    <strong><span class="material-icons-round notranslate" translate="no" style="font-size:14px">mic</span> You Asked</strong>
+                                    <div style="font-weight:500;font-size:14px;margin-bottom:8px">"${h.q}"</div>
+                                    <div style="font-size:12px;color:var(--muted);border-left:2px solid rgba(129,199,132,0.3);padding-left:10px;line-height:1.5;">
+                                        <span class="material-icons-round notranslate" translate="no" style="font-size:12px;vertical-align:middle;margin-right:2px;color:rgba(129,199,132,0.7)">smart_toy</span>
+                                        ${h.a}
+                                    </div>
+                                </div>
+                                <div class="hi-time">${h.time}</div>
+                            </div>
+                        `).join('');
+                    }
+
+                    function switchAnalyticsTab(btn, period) {
+                        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        
+                        const d = analyticsData[period];
+                        const grid = document.getElementById('analytics-grid');
+                        
+                        grid.innerHTML = `
+                            <div class="an-card">
+                                <div class="an-title"><span class="material-icons-round notranslate" translate="no">${d.disease.icon}</span> Disease Scanner</div>
+                                <div class="an-val">${d.disease.val}</div>
+                                <div class="an-trend ${d.disease.dir}">${d.disease.trend}</div>
+                            </div>
+                            <div class="an-card">
+                                <div class="an-title"><span class="material-icons-round notranslate" translate="no">${d.mandi.icon}</span> Mandi Price</div>
+                                <div class="an-val">${d.mandi.val}</div>
+                                <div class="an-trend ${d.mandi.dir}">${d.mandi.trend}</div>
+                            </div>
+                            <div class="an-card">
+                                <div class="an-title"><span class="material-icons-round notranslate" translate="no">${d.weather.icon}</span> Weather Advisor</div>
+                                <div class="an-val">${d.weather.val}</div>
+                                <div class="an-trend ${d.weather.dir}">${d.weather.trend}</div>
+                            </div>
+                            <div class="an-card">
+                                <div class="an-title"><span class="material-icons-round notranslate" translate="no">${d.recovery.icon}</span> Recovery Roadmap</div>
+                                <div class="an-val">${d.recovery.val}</div>
+                                <div class="an-trend ${d.recovery.dir}">${d.recovery.trend}</div>
+                            </div>
+                            <div class="an-card" style="background:linear-gradient(135deg, rgba(46,125,50,0.15), rgba(0,0,0,0.2)); border-color:rgba(129,199,132,0.4)">
+                                <div class="an-title"><span class="material-icons-round notranslate" translate="no" style="color:var(--lime)">${d.profit.icon}</span> Projected Profit</div>
+                                <div class="an-val" style="color:var(--lime)">${d.profit.val}</div>
+                                <div class="an-trend ${d.profit.dir}">${d.profit.trend}</div>
+                            </div>
+                        `;
+                    }
+
+                    // Init defaults
+                    setTimeout(() => {
+                        const firstTab = document.querySelector('.tab-btn');
+                        if (firstTab) switchAnalyticsTab(firstTab, 'Daily');
+                        renderVoiceHistory();
+                    }, 500);
+                    </script>
+                </div>
+            </div>
+
+            <!-- â•â• WEATHER ADVISOR â•â• -->
+            <div class="page" id="page-weather">
+                <div class="sec-header">
+                    <div class="sec-title"><span class="material-icons-round notranslate" translate="no"
+                            style="color:var(--sky)">cloud</span>
+                        <span>48-Hour Weather Advisor</span>
+
+                    </div>
+                    <div class="sec-sub">Smart fertilizer rescheduling based on rain forecast</div>
+
+                </div>
+
+                <div class="card">
+                    <div class="card-title"><span class="material-icons-round notranslate" translate="no"
+                            style="color:var(--sky)">water_drop</span>Rain Threshold</div>
+                    <div class="form-row">
+                        <div class="field">
+                            <label>Rain Threshold (mm)</label>
+                            <label class="loc-ta" style="display:none;font-family:'Noto Sans Tamil'">à®®à®´à¯ˆ à®µà®°à®®à¯à®ªà¯
+                                (mm)</label>
+                            <input type="number" id="wx-threshold" value="5" min="1" max="50" step="1" />
+                        </div>
+                        <div class="field" style="justify-content:flex-end">
+                            <label>&nbsp;</label>
+                            <button class="btn btn-sky" id="btn-wx" onclick="runWeatherCheck()">
+                                <span class="material-icons-round notranslate" translate="no">cloud_sync</span>
+                                <span>Check 48hr Forecast</span>
+
+                            </button>
+                        </div>
+                    </div>
+                    <div class="err-box" id="wx-err">
+                        <span class="material-icons-round notranslate" translate="no"
+                            style="color:var(--red)">error_outline</span>
+                        <span id="wx-err-msg"></span>
+                    </div>
+                </div>
+
+                <div id="wx-result" style="display:none">
+                    <div id="wx-status-card"></div>
+                    <div class="card">
+                        <div class="card-title"><span class="material-icons-round notranslate" translate="no"
+                                style="color:var(--sky)">timeline</span>Rainy Periods</div>
+                        <div id="wx-forecast-grid" class="forecast-grid"></div>
+                        <div id="wx-safe" style="margin-top:14px;font-size:13px;color:var(--muted)"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- â•â• RECOVERY TIMELINE â•â• -->
+            <div class="page" id="page-recovery">
+                <div class="sec-header">
+                    <div class="sec-title"><span class="material-icons-round notranslate" translate="no"
+                            style="color:var(--lime)">healing</span>
+                        <span>7-Day Recovery Roadmap</span>
+
+                    </div>
+                    <div class="sec-sub">Step-by-step action plan after disease detection</div>
+
+                </div>
+
+                <div class="card">
+                    <div class="card-title"><span class="material-icons-round notranslate" translate="no"
+                            style="color:var(--lime)">search</span>Select Disease</div>
+                    <div class="form-row">
+                        <div class="field">
+                            <label>Disease (from scanner result)</label>
+                            <label class="loc-ta" style="display:none;font-family:'Noto Sans Tamil'">à®¨à¯‹à®¯à¯ (à®¸à¯à®•à¯‡à®©à®°à¯
+                                à®®à¯à®Ÿà®¿à®µà®¿à®²à®¿à®°à¯à®¨à¯à®¤à¯)</label>
+                            <select id="disease-select">
+                                <option value="default" data-i18n="d_select">-- Select Disease --</option>
+                                <optgroup label="🌾 Rice" data-i18n-label="pg_rice">
+                                    <option value="Rice___Leaf_blast">Rice Blast</option>
+                                    <option value="Rice___Brown_spot">Rice Brown Spot</option>
+                                    <option value="Rice___Bacterial_leaf_blight">Rice Bacterial Leaf Blight</option>
+                                </optgroup>
+                                <optgroup label="🌾 Wheat" data-i18n-label="pg_wheat">
+                                    <option value="Wheat___Brown_rust">Wheat Brown Rust</option>
+                                    <option value="Wheat___Yellow_rust">Wheat Yellow Rust</option>
+                                </optgroup>
+                                <optgroup label="🌽 Corn (Maize)" data-i18n-label="pg_corn">
+                                    <option value="Corn_(maize)___Common_rust_">Corn — Common Rust</option>
+                                    <option value="Corn_(maize)___Northern_Leaf_Blight">Corn — Northern Leaf Blight</option>
+                                    <option value="Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot">Corn — Gray Leaf Spot</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                        <div class="field" style="justify-content:flex-end">
+                            <label>&nbsp;</label>
+                            <button class="btn btn-green" onclick="loadTimeline()">
+                                <span class="material-icons-round notranslate" translate="no">map</span>
+                                <span>Load 7-Day Plan</span>
+
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="timeline-result" style="display:none">
+                    <div class="card" style="margin-bottom:0">
+                        <div class="card-title"><span class="material-icons-round notranslate" translate="no"
+                                style="color:var(--lime)">calendar_today</span>
+                            <span id="tl-disease-name"></span> — Recovery Plan
+                        </div>
+                        <div class="timeline" id="timeline-container"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- â•â• FARM LEDGER â•â• -->
+            <div class="page" id="page-profit">
+                <div class="sec-header">
+                    <div class="sec-title"><span class="material-icons-round notranslate" translate="no" style="color:var(--teal)">account_balance_wallet</span><span>Farm Ledger — Profit Tracker</span></div>
+                    <div class="sec-sub">Real-time profit/loss with live Mandi prices</div>
+                </div>
+                <div class="card">
+                    <div class="card-title"><span class="material-icons-round notranslate" translate="no" style="color:var(--teal)">storefront</span><span>Live Mandi Price</span></div>
+                    <div class="form-row">
+                        <div class="field"><label>Crop</label><select id="mandi-crop"><option value="rice">Rice</option><option value="wheat">Wheat</option><option value="maize">Maize</option><option value="jowar">Jowar</option><option value="bajra">Bajra</option><option value="ragi">Ragi (Millet)</option></select></div>
+                        <div class="field" style="justify-content:flex-end"><label>&nbsp;</label><button class="btn btn-teal" onclick="checkMandi()"><span class="material-icons-round notranslate" translate="no">price_check</span><span>Get Price</span></button></div>
+                    </div>
+                    <div id="mandi-result" style="display:none;margin-top:14px"><div class="mandi-chip" id="mandi-chip"></div></div>
+                </div>
+                <div class="card">
+                    <div class="card-title"><span class="material-icons-round notranslate" translate="no" style="color:var(--teal)">add_circle</span><span>Add Ledger Entry</span></div>
+                    <div class="form-row" style="margin-bottom:14px">
+                        <div class="field">
+                            <label>Description</label>
+                            <input type="text" id="led-desc" placeholder="e.g. Fertilizer cost" />
+                        </div>
+                        <div class="field">
+                            <label>Amount (₹)</label>
+                            <input type="number" id="led-amount" placeholder="e.g. 500" min="0" />
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap">
+                        <button class="btn btn-green" onclick="addLedger('income')">
+                            <span class="material-icons-round notranslate" translate="no">add</span>
+                            <span>Income</span>
+                        </button>
+                        <button class="btn"
+                            style="background:rgba(239,83,80,.2);color:#ff8a80;border:1px solid rgba(239,83,80,.3)"
+                            onclick="addLedger('expense')">
+                            <span class="material-icons-round notranslate" translate="no">remove</span>
+                            <span>Expense</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Ledger List -->
+                <div class="card">
+                    <div class="card-title"><span class="material-icons-round notranslate" translate="no"
+                            style="color:var(--amber)">receipt_long</span>
+                        <span>Transactions</span>
+
+                    </div>
+                    <div id="ledger-list">
+                        <div class="empty-state">
+                            <span class="material-icons-round notranslate" translate="no">receipt_long</span>
+                            <span>No entries yet. Add income or expenses above.</span>
+
+                        </div>
+                    </div>
+                    <!-- Profit/Loss Summary -->
+                    <div class="profit-box" id="profit-box" style="display:none">
+                        <div class="profit-label">Net Profit / Loss</div>
+
+                        <div class="profit-amount" id="profit-val">₹0</div>
+                        <div id="profit-breakdown" style="font-size:12px;color:var(--muted);margin-top:8px"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- â•â• NEIGHBORHOOD ALERT â•â• -->
+            <div class="page" id="page-alert">
+                <div class="sec-header">
+                    <div class="sec-title"><span class="material-icons-round notranslate" translate="no"
+                            style="color:var(--purple)">notifications_active</span>
+                        <span>Neighborhood Alert System</span>
+
+                    </div>
+                    <div class="sec-sub">Alert farmers within 10km radius about detected disease</div>
+
+                </div>
+
+                <div class="card">
+                    <div class="card-title"><span class="material-icons-round notranslate" translate="no"
+                            style="color:var(--purple)">radar</span>
+                        <span>Send Alert</span>
+
+                    </div>
+                    <div class="form-row" style="margin-bottom:14px">
+                        <div class="field">
+                            <label data-i18n="lbl_disease_detected">Disease Detected</label>
+                            <select id="alert-disease">
+                                <option value="Tomato___Early_blight" data-i18n="d_tomato_early_blight">Tomato Early
+                                    Blight</option>
+                                <option value="Tomato___Late_blight" data-i18n="d_tomato_late_blight">Tomato Late Blight
+                                </option>
+                                <option value="Potato___Late_blight" data-i18n="d_potato_late_blight">Potato Late Blight
+                                </option>
+                                <option value="Corn_(maize)___Northern_Leaf_Blight" data-i18n="d_corn_nlb">Corn Northern
+                                    Leaf Blight</option>
+                                <option value="Apple___Apple_scab" data-i18n="d_apple_scab">Apple Scab</option>
+                                <option value="Grape___Black_rot" data-i18n="d_grape_black_rot">Grape Black Rot</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>Radius (km)</label>
+                            <input type="number" id="alert-radius" value="10" min="1" max="50" />
+                        </div>
+                    </div>
+                    <button class="btn btn-purple" id="btn-alert" onclick="sendAlert()">
+                        <span class="material-icons-round notranslate" translate="no">send</span>
+                        <span>Find & Alert Nearby Farmers</span>
+
+                    </button>
+                    <div class="err-box" id="alert-err"><span class="material-icons-round notranslate" translate="no"
+                            style="color:var(--red)">error_outline</span><span id="alert-err-msg"></span></div>
+                </div>
+
+                <div id="alert-result" style="display:none">
+                    <div class="neighbor-map">
+                        <div class="big" id="neighbor-count">0</div>
+                        <div class="lbl">Farmers Found in Radius</div>
+
+                    </div>
+                    <div class="card">
+                        <div class="card-title"><span class="material-icons-round notranslate" translate="no"
+                                style="color:var(--purple)">people</span>Nearby Farmers Notified</div>
+                        <div id="farmer-chips"></div>
+                        <div class="alert-box" id="alert-message-box">
+                            <div class="al-en" id="al-en"></div>
+                            <div class="al-ta" id="al-ta"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- â•â• CROP ADVISOR â•â• -->
+            <div class="page" id="page-crop">
+                <div class="sec-header">
+                    <div class="sec-title"><span class="material-icons-round notranslate" translate="no"
+                            style="color:var(--green)">agriculture</span>
+                        <span>Crop Advisor</span>
+
+                    </div>
+                    <div class="sec-sub">Get personalized crop recommendations based on your location and soil
+                        type</div>
+
+                </div>
+
+                <div class="card">
+                    <div class="card-title"><span class="material-icons-round notranslate" translate="no"
+                            style="color:var(--green)">location_on</span>
+                        <span>Location & Soil</span>
+
+                    </div>
+                    <div class="form-row">
+                        <div class="field">
+                            <label data-i18n="lbl_soil_type">Soil Type</label>
+                            <select id="advisor-soil">
+                                <option value="loamy" data-i18n="soil_loamy">Loamy</option>
+                                <option value="sandy" data-i18n="soil_sandy">Sandy</option>
+                                <option value="clayey" data-i18n="soil_clayey">Clayey</option>
+                                <option value="silty" data-i18n="soil_silty">Silty</option>
+                                <option value="peaty" data-i18n="soil_peaty">Peaty</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label data-i18n="lbl_nitrogen">Nitrogen (N) (kg/ha)</label>
+                            <input type="number" id="advisor-n" value="90" min="0" max="200" />
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="field">
+                            <label data-i18n="lbl_phosphorus">Phosphorus (P) (kg/ha)</label>
+                            <input type="number" id="advisor-p" value="42" min="0" max="150" />
+                        </div>
+                        <div class="field">
+                            <label data-i18n="lbl_potassium">Potassium (K) (kg/ha)</label>
+                            <input type="number" id="advisor-k" value="42" min="0" max="150" />
+                        </div>
+                    </div>
+                    <div class="form-row" style="margin-top: 14px;">
+                        <div class="field">
+                            <label data-i18n="lbl_ph">Soil pH Level</label>
+                            <input type="number" id="advisor-ph" value="6.5" min="0" max="14" step="0.1" />
+                        </div>
+                        <div class="field" style="justify-content: flex-end;">
+                            <button class="btn btn-green" onclick="getCropRecommendation()">
+                                <span class="material-icons-round notranslate" translate="no">search</span>
+                                <span>Get Crop Recommendation</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="advisor-result" style="display:none;margin-top:20px;">
+                        <style>
+                            .analytics-grid {
+                                display: grid;
+                                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                                gap: 15px;
+                                margin-bottom: 20px;
+                            }
+
+                            .an-card {
+                                background: linear-gradient(145deg, rgba(46, 125, 50, 0.1), rgba(0, 0, 0, 0.2));
+                                border: 1px solid var(--border);
+                                padding: 16px;
+                                border-radius: 14px;
+                                position: relative;
+                                overflow: hidden;
+                            }
+
+                            .an-card::before {
+                                content: '';
+                                position: absolute;
+                                top: 0;
+                                left: 0;
+                                right: 0;
+                                height: 3px;
+                                background: linear-gradient(90deg, var(--lime), transparent);
+                                opacity: 0.8;
+                            }
+
+                            .an-title {
+                                font-size: 12px;
+                                color: var(--muted);
+                                text-transform: uppercase;
+                                letter-spacing: 1px;
+                                margin-bottom: 10px;
+                                display: flex;
+                                align-items: center;
+                                gap: 6px;
+                            }
+
+                            .an-val {
+                                font-size: 24px;
+                                font-weight: 800;
+                                color: var(--white);
+                                line-height: 1;
+                                margin-bottom: 8px;
+                            }
+
+                            .an-trend {
+                                font-size: 11px;
+                                color: var(--lime);
+                                display: flex;
+                                align-items: center;
+                                gap: 4px;
+                            }
+
+                            .an-trend.down {
+                                color: #ff5252;
+                            }
+
+                            .chart-container {
+                                background: rgba(0, 0, 0, 0.2);
+                                border: 1px solid var(--border);
+                                border-radius: 12px;
+                                padding: 20px;
+                            }
+                        </style>
+
+                        <div>
+                            <div class="sec-title" style="margin-bottom: 20px;">
+                                <span class="material-icons-round notranslate" translate="no"
+                                    style="color:var(--lime)">psychology</span>
+                                <span id="advisor-crop-name">Prediction Analytics</span>
+                            </div>
+
+                            <div class="analytics-grid" id="crop-analytics-grid">
+                                <!-- Populated by JS -->
+                            </div>
+
+                            <div class="chart-container">
+                                <div class="card-title">
+                                    <span class="material-icons-round notranslate" translate="no"
+                                        style="color:var(--sky)">insights</span>
+                                    <span>Mandi Price Trends & Forecast (₹/kg)</span>
+                                </div>
+                                <canvas id="mandiChart" width="100%" height="300"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- â•â• AI VOICE ASSISTANT â•â• -->
+            <div class="page" id="page-voice">
+                <div class="sec-header">
+                    <div class="sec-title">
+                        <span class="material-icons-round notranslate" translate="no"
+                            style="color:var(--lime)">auto_awesome</span>
+                        <span>Cultivex AI — Universal Assistant</span>
+
+                    </div>
+                    <div class="sec-sub">Ask <strong>anything</strong> — Science, Farming, Coding, History.
+                        Location context auto-activates for agriculture queries.</div>
+
+                </div>
+
+                <!-- Pro AI Card -->
+                <div class="card" style="padding:0;overflow:hidden;border:1px solid rgba(0,230,100,.18);">
+
+                    <!-- Top Bar -->
+                    <div
+                        style="padding:14px 20px;background:rgba(0,200,80,.05);border-bottom:1px solid rgba(0,200,80,.12);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+                        <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;">
+                            <span class="material-icons-round notranslate" translate="no"
+                                style="color:#00e676;font-size:17px">smart_toy</span>
+                            <span>Cultivex AI</span>
+                            <span id="va-agri-badge"
+                                style="display:none;background:rgba(0,200,80,.15);border:1px solid rgba(0,200,80,.3);border-radius:20px;padding:2px 9px;font-size:10px;color:#69f0ae;font-weight:700;letter-spacing:.5px;">ðŸ“
+                                LOCATION MODE</span>
+                        </div>
+                        <select id="voice-lang-select"
+                            style="background:#d4edda;border:1px solid rgba(0,200,80,.4);border-radius:9px;padding:6px 12px;color:#0d1b0f;font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;cursor:pointer;outline:none;">
+                            <option value="en-IN">ðŸŒ English</option>
+                            <option value="ta-IN">🌿 à®¤à®®à®¿à®´à¯</option>
+                            <option value="hi-IN">🟠  à¤¹à¤¿à¤‚à¤¦à¥€</option>
+                            <option value="te-IN">🟠¡ à°¤à±†à°²à±à°—à±</option>
+                            <option value="ml-IN">🔵 à´®à´²à´¯à´¾à´³à´‚</option>
+                            <option value="kn-IN">🔴 à²•à²¨à³à²¨à²¡</option>
+                            <option value="mr-IN">🟠£ à¤®à¤°à¤¾à¤ à¥€</option>
+                            <option value="bn-IN">🟠¤ à¦¬à¦¾à¦‚à¦²à¦¾</option>
+                            <option value="gu-IN">🟠¢ àª—à«àªœàª°àª¾àª¤à«€</option>
+                            <option value="ur-IN">🌙 Ø§Ø±Ø¯Ùˆ</option>
+                        </select>
+                    </div>
+
+                    <!-- Weather Strip -->
+                    <div id="va-weather-strip"
+                        style="display:flex;align-items:center;gap:10px;padding:8px 20px;background:rgba(0,200,80,.04);border-bottom:1px solid rgba(0,200,80,.08);font-size:12px;color:#a5d6a7;flex-wrap:wrap;">
+                        <span class="material-icons-round notranslate" translate="no"
+                            style="font-size:14px;color:#00e676">wb_sunny</span>
+                        <span id="va-wx-loc" style="color:#69f0ae;font-weight:600;">ðŸ“ Loading...</span>
+                        <span id="va-wx-temp">ðŸŒ¡ï¸ --Â°C</span>
+                        <span id="va-wx-desc">â³ Loading...</span>
+                        <span id="va-wx-hum">💧 --%</span>
+                        <span id="va-wx-warn" style="color:#ff8a80;display:none;"></span>
+                    </div>
+
+                    <!-- Chat Box -->
+                    <div id="voice-chat-box"
+                        style="height:320px;overflow-y:auto;padding:18px 20px;display:flex;flex-direction:column;gap:12px;background:rgba(0,0,0,.15);">
+                        <!-- Welcome message injected by JS -->
+                    </div>
+
+                    <!-- Mic Button -->
+                    <div style="padding:16px 20px 8px;display:flex;flex-direction:column;align-items:center;gap:10px;">
+                        <button id="btn-mic" onclick="toggleVoiceRecording()"
+                            style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#2e7d32,#43a047);color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 0 22px rgba(0,200,80,.4);transition:all .2s;">
+                            <span class="material-icons-round notranslate" translate="no" id="mic-icon"
+                                style="font-size:34px">mic</span>
+                        </button>
+                        <div id="stt-status" style="font-size:12px;color:var(--muted);"><span>Tap 🎙️ or
+                                type belowâ€¦</span></div>
+
+                        <!-- Wave animation (shows during Aria speech) -->
+                        <div id="va-wave-row" style="display:none;align-items:center;gap:3px;">
+                            <div class="va-wbar"></div>
+                            <div class="va-wbar"></div>
+                            <div class="va-wbar"></div>
+                            <div class="va-wbar"></div>
+                            <div class="va-wbar"></div>
+                            <span style="font-size:11px;color:#00bfa5;margin-left:6px;"><span>Cultivex AI
+                                    speakingâ€¦</span></span>
+                        </div>
+                    </div>
+
+                    <!-- Text Input -->
+                    <div style="padding:0 20px 20px;">
+                        <div class="input-group">
+                            <input type="text" id="voice-text-input"
+                                style="background:rgba(255,255,255,.06);border:1px solid rgba(0,230,100,.2);border-radius:12px 0 0 12px;padding:12px 16px;color:#e8f5e9;font-family:'Outfit',sans-serif;font-size:13px;outline:none;flex:1;width:100%;"
+                                data-ph-en="Ask anything — farming, science, coding, history..."
+                                data-ph-ta="à®‰à®™à¯à®•à®³à¯ à®•à¯‡à®³à¯à®µà®¿à®¯à¯ˆ à®•à¯‡à®³à¯à®™à¯à®•à®³à¯..."
+                                placeholder="Ask anything — farming, science, coding, history..."
+                                onkeypress="handleVoiceInputKey(event)">
+                            <button type="button" onclick="sendVoiceTextInput()"
+                                style="background:linear-gradient(135deg,#00e676,#00bfa5);color:#020a04;border:none;border-radius:0 12px 12px 0;padding:12px 18px;cursor:pointer;font-weight:700;">
+                                <span class="material-icons-round notranslate" translate="no"
+                                    style="font-size:16px">send</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <audio id="dashboard-audio-player" style="display:none;"></audio>
+            </div>
+
+
+
+
+            <!-- â•â• DISEASE SCANNER â•â• -->
+            <div class="page" id="page-disease">
+                <div class="sec-header">
+                    <div class="sec-title"><span class="material-icons-round notranslate" translate="no"
+                            style="color:var(--red)">bug_report</span>
+                        <span>Disease Scanner</span>
+
+                    </div>
+                    <div class="sec-sub">Upload a photo of your crop to detect diseases</div>
+
+                </div>
+
+                <div class="card">
+                    <div class="card-title"><span class="material-icons-round notranslate" translate="no"
+                            style="color:var(--red)">photo_camera</span>
+                        <span>Upload Crop Photo</span>
+
+                    </div>
+                    <input type="file" id="disease-image-upload" accept="image/*" onchange="previewImage(event)">
+                    <div class="image-preview" id="image-preview">
+                        <img id="preview-img" src="#" alt="Image Preview" style="display:none;">
+                        <span class="material-icons-round notranslate" translate="no">cloud_upload</span>
+                        <span>Click to upload image</span>
+
+                    </div>
+                    <button class="btn btn-red" onclick="scanDisease()">
+                        <span class="material-icons-round notranslate" translate="no">bug_report</span>
+                        <span>Scan for Disease</span>
+
+                    </button>
+                    <div id="scanner-result" style="display:none;margin-top:14px">
+                        <div class="scanner-chip" id="scanner-chip"></div>
+                        <button class="btn btn-lime" style="margin-top:10px" onclick="gotoRecoveryFromScanner()">
+                            <span class="material-icons-round notranslate" translate="no">healing</span>
+                            <span>View Recovery Plan</span>
+
+                        </button>
+                        <button class="btn btn-purple" style="margin-top:10px" onclick="gotoAlertFromScanner()">
+                            <span class="material-icons-round notranslate" translate="no">notifications_active</span>
+                            <span>Alert Nearby Farmers</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ══ CURE CHECK (NEW) ══ -->
+                <div class="card" id="cure-check-card" style="margin-top:20px;border:1px dashed var(--lime)">
+                    <div class="card-title"><span class="material-icons-round notranslate" translate="no" style="color:var(--lime)">healing</span>
+                        <span>Track Recovery Progress</span>
+                    </div>
+                    <p style="font-size:12px;color:var(--muted);margin-bottom:12px">Upload a follow-up photo to see if your treatment is working.</p>
+                    <input type="file" id="cure-image-upload" accept="image/*" style="display:none" onchange="checkCure()">
+                    <button class="btn btn-lime-outline" onclick="document.getElementById('cure-image-upload').click()">
+                        <span class="material-icons-round notranslate" translate="no">add_a_photo</span>
+                        <span>Scan Follow-up Image</span>
+                    </button>
+                    <div id="cure-result" style="display:none;margin-top:14px">
+                        <div class="scanner-chip" id="cure-chip"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- â•â• SYMPTOM CHECKER (Y/N Diagnostic) â•â• -->
+            <div class="page" id="page-symptom">
+                <div class="sec-header">
+                    <div class="sec-title">
+                        <span class="material-icons-round notranslate" translate="no"
+                            style="color:var(--lime)">troubleshoot</span>
+                        <span>Symptom Checker</span>
+
+                    </div>
+                    <div class="sec-sub">Vanakkam Vivasayi! Answer Yes/No to identify your crop disease</div>
+
+                </div>
+
+                <div class="card">
+                    <div class="card-title">
+                        <span class="material-icons-round notranslate" translate="no"
+                            style="color:var(--lime)">checklist</span>
+                        <span>Select All Symptoms You See</span>
+
+                    </div>
+                    <p style="color:var(--muted);font-size:13px;margin-bottom:16px">
+                        Check all that apply â†’ Click Diagnose to get treatment advice
+                    </p>
+                    <!-- Symptom Checkboxes -->
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px">
+                        <label class="symptom-check" id="lbl-spots"><input type="checkbox" id="sym-spots">
+                            <span>🟠¤ <span>Spots on leaf</span></span></label>
+                        <label class="symptom-check" id="lbl-powdery"><input type="checkbox" id="sym-powdery">
+                            <span>â¬œ <span>Powdery / white coating</span></span></label>
+                        <label class="symptom-check"><input type="checkbox" id="sym-yellow">
+                            <span>🟠¡ <span>Yellowing of leaves</span></span></label>
+                        <label class="symptom-check"><input type="checkbox" id="sym-curl">
+                            <span>🌀 <span>Leaf curling / distortion</span></span></label>
+                        <label class="symptom-check"><input type="checkbox" id="sym-dark">
+                            <span>âš« <span>Dark / black lesions</span></span></label>
+                        <label class="symptom-check"><input type="checkbox" id="sym-water">
+                            <span>💧 <span>Water-soaked appearance</span></span></label>
+                        <label class="symptom-check"><input type="checkbox" id="sym-brown">
+                            <span>🟠« <span>Brown / dead leaf edges</span></span></label>
+                        <label class="symptom-check"><input type="checkbox" id="sym-wilt">
+                            <span>🥀 <span>Wilting / drooping</span></span></label>
+                        <label class="symptom-check"><input type="checkbox" id="sym-white-down">
+                            <span>ðŸŒ«ï¸ <span>White fuzz on underside</span></span></label>
+                        <label class="symptom-check"><input type="checkbox" id="sym-stunt">
+                            <span>📉 <span>Stunted / slow growth</span></span></label>
+                        <label class="symptom-check"><input type="checkbox" id="sym-diamond">
+                            <span>💎 <span>Diamond-shaped spots (Rice)</span></span></label>
+                        <label class="symptom-check"><input type="checkbox" id="sym-pustule">
+                            <span>🟠 <span>Orange/Yellow pustules (Wheat)</span></span></label>
+                    </div>
+                    <button class="btn btn-lime" onclick="runSymptomCheck()" style="width:100%">
+                        <span class="material-icons-round notranslate" translate="no">science</span>
+                        <span>Diagnose My Crop</span>
+
+                    </button>
+
+                    <!-- Result -->
+                    <div id="symptom-result" style="display:none;margin-top:18px">
+                        <div class="scanner-chip" id="symptom-chip"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /content -->
+
+
+    </div><!-- /shell -->
+
+    <script>
+        // ── BACKEND URL CONFIG ──
+        // For LOCAL development: 'http://localhost:8085'
+        // For DEPLOYED (Render.com): replace with your Render backend URL
+        const API = window._BACKEND_URL || 'https://cultivex-backend.onrender.com';
+        const OW = '5cdc9500d39a21aca78d8b87f0b66728';
+        let lat = null, lon = null;
+        let lang = 'en';
+        let ledger = JSON.parse(localStorage.getItem('farmLedger') || '[]');
+        let totalIncome = 0;
+        let totalExpense = 0;
+
+        // ── SYMPTOM CHECKER ──
+        function runSymptomCheck() {
+            const s = id => document.getElementById(id)?.checked;
+            const spots = s('sym-spots'), powdery = s('sym-powdery'), yellow = s('sym-yellow'), curl = s('sym-curl');
+            const dark = s('sym-dark'), water = s('sym-water'), brown = s('sym-brown'), wilt = s('sym-wilt');
+            const whiteDwn = s('sym-white-down'), stunt = s('sym-stunt'), diamond = s('sym-diamond'), pustule = s('sym-pustule');
+
+            let result = { emoji: '🌿', en_disease: 'Healthy / Unknown', severity: 'None', en_treatment: 'No specific disease pattern matched.', tip: 'Maintain regular watering and monitor.' };
+            
+            if (diamond) result = { emoji: '🌾', en_disease: 'Rice Blast', severity: 'High', en_treatment: 'Spray Tricyclazole (0.6g/L). Maintain water level.', tip: 'Common in humid tillering stage.' };
+            else if (pustule) result = { emoji: '🌾', en_disease: 'Wheat Yellow Rust', severity: 'Severe', en_treatment: 'Apply Propiconazole (1ml/L) immediately.', tip: 'Spreads rapidly via wind.' };
+            else if (powdery || (spots && !yellow)) result = { emoji: '🍄', en_disease: 'Powdery Mildew', severity: 'Moderate', en_treatment: 'Spray Neem oil (5ml/L). Improve air circulation.', tip: 'Thrives in humid shade.' };
+            else if (curl || yellow) result = { emoji: '🌀', en_disease: 'Viral Leaf Curl', severity: 'High', en_treatment: 'Remove infected plants. Control whiteflies.', tip: 'Spread by insects.' };
+            else if (water || dark) result = { emoji: '🌡️', en_disease: 'Rice Bacterial Blight', severity: 'High', en_treatment: 'Apply Copper Hydroxide (2g/L). Avoid clipping seedlings.', tip: 'Spreads in wet weather.' };
+            else if (brown || wilt) result = { emoji: '🍂', en_disease: 'Rice Brown Spot', severity: 'Moderate', en_treatment: 'Ensure balanced Potassium. Use clean seeds.', tip: 'Indicates soil nutrient stress.' };
+            else if (whiteDwn || stunt) result = { emoji: '🌫️', en_disease: 'Downy Mildew', severity: 'Moderate', en_treatment: 'Improve drainage. Use bio-fungicide.', tip: 'Avoid dense planting.' };
+
+            const chip = document.getElementById('symptom-chip');
+            chip.innerHTML = `
+                <div class="chip-title">${result.emoji} ${result.en_disease}</div>
+                <div style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap">
+                    <span style="background:rgba(255,152,0,0.2);color:#FF9800;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600">⚡ ${result.severity}</span>
+                    <span style="background:rgba(102,187,106,0.15);color:var(--green);padding:3px 10px;border-radius:20px;font-size:12px">🔬 Symptom Diagnosis</span>
+                </div>
+                <div class="chip-sub">${result.en_treatment}</div>
+                <div style="margin-top:10px;padding:10px;background:rgba(139,195,74,0.1);border-left:3px solid var(--lime);border-radius:6px;font-size:12px;color:var(--muted)">${result.tip}</div>`;
+            document.getElementById('symptom-result').style.display = 'block';
+        }
+
+        // ── GPS ──
+        async function fetchGPS() {
+            const btn = document.getElementById('btn-gps'), btnTxt = document.getElementById('gps-btn-text'), btnIcon = document.getElementById('gps-btn-icon');
+            const cityEl = document.getElementById('gps-city');
+            btn.disabled = true; btnTxt.textContent = 'Fetching...'; btnIcon.style.animation = 'rot .8s linear infinite';
+            if (!navigator.geolocation) { alert('GPS not supported'); btn.disabled = false; return; }
+            navigator.geolocation.getCurrentPosition(async pos => {
+                lat = pos.coords.latitude.toFixed(5); lon = pos.coords.longitude.toFixed(5);
+                try {
+                    const r = await fetch(`https://api.openweathermap.org/geo/1.0/reverse?lat=${lat}&lon=${lon}&limit=1&appid=${OW}`);
+                    const d = await r.json();
+                    cityEl.textContent = d[0] ? `📍 ${d[0].name}, ${d[0].state}` : `📍 Lat: ${lat}, Lon: ${lon}`;
+                    loadVoiceWeather(lat, lon);
+                } catch { cityEl.textContent = `📍 Lat: ${lat}, Lon: ${lon}`; }
+                btn.disabled = false; btnTxt.textContent = 'Location Set'; btnIcon.style.animation = 'none';
+            }, () => { alert('GPS access denied'); btn.disabled = false; });
+        }
+
+        // Auto weather fetch for summary card (silent, no UI loading state)
+        async function autoWeatherSummary() {
+            if (!lat) return;
+            try {
+                const res = await fetch(`${API}/weather-advisor?lat=${lat}&lon=${lon}&threshold_mm=5`);
+                if (!res.ok) return;
+                const d = await res.json();
+                document.getElementById('sum-wx').textContent = d.max_rain_48hr_mm + ' mm';
+                document.getElementById('sum-wx-trend').innerHTML = d.should_reschedule
+                    ? '<span class="down">âš ï¸ Reschedule</span>'
+                    : '<span class="up">✅ Apply now</span>';
+            } catch { }
+        }
+
+        // ── WEATHER ADVISOR ──
+        async function runWeatherCheck() {
+            if (!lat) { alert('Fetch your GPS location first!'); return; }
+            const threshold = parseFloat(document.getElementById('wx-threshold')?.value || 5);
+            const btn = document.getElementById('btn-wx');
+            if (btn) { btn.disabled = true; btn.innerHTML = '<div class="spin"></div> Checking...'; }
+
+            try {
+                const res = await fetch(`${API}/weather-advisor?lat=${lat}&lon=${lon}&threshold_mm=${threshold}`);
+                const d = await res.json();
+
+                // Summary card on home page
+                document.getElementById('sum-wx').textContent = d.max_rain_48hr_mm + 'mm';
+                document.getElementById('sum-wx-trend').innerHTML = d.should_reschedule
+                    ? '<span class="down">âš ï¸ Reschedule fertilizer</span>'
+                    : '<span class="up">✅ Good to apply</span>';
+
+                // Quick result on home
+                const qr = document.getElementById('quick-wx-result');
+                if (qr) {
+                    qr.style.display = 'block';
+                    qr.innerHTML = `<div class="${d.should_reschedule ? 'wx-status wx-warn' : 'wx-status wx-ok'}" style="border-radius:12px;padding:14px">
+        <div style="font-size:22px">${d.should_reschedule ? 'âš ï¸' : '✅'}</div>
+        <div style="font-size:14px;font-weight:700;color:var(--white)">${d.reason_en}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:5px">🕒 ${d.next_safe_window}</div>
+      </div>`;
+                }
+
+                // Full weather page result
+                const wxStatus = document.getElementById('wx-status-card');
+                if (wxStatus) {
+                    wxStatus.innerHTML = `
+        <div class="wx-status ${d.should_reschedule ? 'wx-warn' : 'wx-ok'}">
+          <div class="wx-icon notranslate" translate="no">${d.should_reschedule ? 'â›ˆï¸' : 'â˜€ï¸'}</div>
+          <div class="wx-msg">${d.should_reschedule ? 'âš ï¸ Reschedule Fertilizer Application' : '✅ Safe to Apply Fertilizer'}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:8px">${d.reason_en}</div>
+          <div style="margin-top:10px"><span class="tag amber">Max Rain: ${d.max_rain_48hr_mm}mm</span>
+          <span class="tag">Threshold: ${threshold}mm</span></div>
+        </div>`;
+                    const grid = document.getElementById('wx-forecast-grid');
+                    if (d.rainy_periods && d.rainy_periods.length > 0) {
+                        grid.innerHTML = d.rainy_periods.map(p => `
+          <div class="fc-chip">
+            <div class="fc-rain">ðŸŒ§ï¸ ${p.rain_mm}mm</div>
+            <div class="fc-time">${p.time}</div>
+          </div>`).join('');
+                    } else {
+                        grid.innerHTML = '<div style="color:var(--muted);font-size:13px">No rain periods detected in 48hrs ✅</div>';
+                    }
+                    document.getElementById('wx-safe').innerHTML = `<span class="material-icons-round notranslate" translate="no" style="font-size:14px;vertical-align:middle">schedule</span> ${d.next_safe_window}`;
+                    document.getElementById('wx-result').style.display = 'block';
+                }
+                document.getElementById('wx-err').style.display = 'none';
+            } catch (e) {
+                const err = document.getElementById('wx-err');
+                if (err) { err.style.display = 'flex'; document.getElementById('wx-err-msg').textContent = 'Cannot connect to backend. Ensure server is running.'; }
+            }
+            if (btn) { btn.disabled = false; btn.innerHTML = '<span class="material-icons-round notranslate" translate="no">cloud_sync</span> Check 48hr Forecast'; }
+        }
+
+        // ── RECOVERY TIMELINE ──
+        async function loadTimeline() {
+            const key = document.getElementById('disease-select').value;
+            try {
+                const res = await fetch(`${API}/recovery-timeline?disease_key=${encodeURIComponent(key)}`);
+                const d = await res.json();
+                document.getElementById('tl-disease-name').textContent = d.disease_name;
+
+                const container = document.getElementById('timeline-container');
+                const today = 1; // Assume Day 1 is today
+                container.innerHTML = d.roadmap.map((step, i) => {
+                    const dayNum = step.day;
+                    const isToday = dayNum === today;
+                    const isDone = dayNum < today;
+                    return `
+        <div class="tl-item">
+          <div class="tl-dot ${isDone ? 'done' : ''} ${isToday ? 'today' : ''}">${isDone ? '✓' : dayNum}</div>
+          <div class="tl-card ${isToday ? 'today-card' : ''}">
+            <div class="tl-day">Day ${dayNum}${isToday ? ' — TODAY ⭐' : isDone ? ' — Done ✓' : ''}</div>
+            <div class="tl-text">${step.en}</div>
+          </div>
+        </div>`;
+                }).join('');
+
+                document.getElementById('timeline-result').style.display = 'block';
+            } catch (e) {
+                alert('Cannot load timeline. Ensure backend is running.');
+            }
+        }
+
+        // ── MANDI PRICE ──
+        async function checkMandi() {
+            const crop = document.getElementById('mandi-crop').value;
+            try {
+                const res = await fetch(`${API}/mandi-price?crop=${crop}`);
+                const d = await res.json();
+                const chip = document.getElementById('mandi-chip');
+                chip.innerHTML = `🌾 <strong>${d.crop.charAt(0).toUpperCase() + d.crop.slice(1)}</strong>
+      &nbsp;₹${d.price_per_quintal.toLocaleString('en-IN')}/quintal
+      &nbsp;(₹${d.price_per_kg}/kg)
+      &nbsp;<span style="color:${d.trend.includes('↗') ? '#69f0ae' : '#ff5252'}">${d.trend}</span>
+      &nbsp;<span style="font-size:10px;color:var(--muted)">${d.as_of}</span>`;
+                document.getElementById('mandi-result').style.display = 'block';
+                // Update profit calculation if we have data
+                document.getElementById('sum-profit').textContent = '₹' + d.price_per_quintal.toLocaleString('en-IN');
+                document.getElementById('sum-profit-trend').innerHTML = `<span class="${d.trend.includes('↗️') ? 'up' : 'down'}">${d.trend} today</span>`;
+            } catch (e) {
+                alert('Cannot load Mandi price. Backend may be offline.');
+            }
+        }
+
+        // ── FARM LEDGER ──
+        function addLedger(type) {
+            const desc = document.getElementById('led-desc').value.trim();
+            const amount = parseFloat(document.getElementById('led-amount').value);
+            if (!desc || !amount || amount <= 0) { alert('Enter description and valid amount.'); return; }
+            ledger.push({ desc, amount, type, time: new Date().toLocaleString('en-IN') });
+            localStorage.setItem('farmLedger', JSON.stringify(ledger));
+            document.getElementById('led-desc').value = '';
+            document.getElementById('led-amount').value = '';
+            renderLedger();
+        }
+
+
+        function renderLedger() {
+            const list = document.getElementById('ledger-list');
+            totalIncome = 0; totalExpense = 0;
+            if (!ledger.length) { 
+                list.innerHTML = '<div class="empty-state"><span class="material-icons-round notranslate" translate="no">receipt_long</span>No entries yet.</div>'; 
+                document.getElementById('profit-box').style.display = 'none';
+                return; 
+            }
+            list.innerHTML = ledger.slice().reverse().map((e, idx) => {
+                if (e.type === 'income') totalIncome += e.amount; else totalExpense += e.amount;
+                return `
+                <div class="ledger-row" style="display:flex;justify-content:space-between;align-items:center;padding:10px;border-bottom:1px solid var(--border)">
+                  <div class="ledger-label">
+                    <span style="font-size:18px">${e.type === 'income' ? '💰' : '💸'}</span>
+                    <span style="font-weight:600">${e.desc}</span>
+                    <div style="font-size:10px;color:var(--muted)">${e.time}</div>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:12px">
+                    <div class="ledger-amount ${e.type === 'income' ? 'income' : 'expense'}" style="font-weight:700;color:${e.type === 'income' ? '#69f0ae' : '#ff5252'}">
+                        ${e.type === 'income' ? '+' : '−'}₹${e.amount.toLocaleString('en-IN')}
+                    </div>
+                    <button onclick="deleteLedger(${ledger.length - 1 - idx})" style="background:transparent;border:none;color:var(--red);cursor:pointer;padding:5px">
+                        <span class="material-icons-round" style="font-size:18px">delete</span>
+                    </button>
+                  </div>
+                </div>`;
+            }).join('');
+            const profit = totalIncome - totalExpense;
+            const box = document.getElementById('profit-box');
+            const val = document.getElementById('profit-val');
+            box.style.display = 'block';
+            val.textContent = (profit >= 0 ? '+' : '') + '₹' + profit.toLocaleString('en-IN');
+            val.className = 'profit-amount ' + (profit >= 0 ? 'profit-positive' : 'profit-negative');
+            document.getElementById('profit-breakdown').innerHTML =
+                `Income: <span style="color:#69f0ae">₹${totalIncome.toLocaleString('en-IN')}</span>  |  
+                 Expense: <span style="color:#ff5252">₹${totalExpense.toLocaleString('en-IN')}</span>`;
+            document.getElementById('sum-profit').textContent = (profit >= 0 ? '+' : '') + '₹' + profit.toLocaleString('en-IN');
+            document.getElementById('sum-profit-trend').innerHTML = `<span class="${profit >= 0 ? 'up' : 'down'}">${profit >= 0 ? 'Profit' : 'Loss'}</span>`;
+        }
+        function deleteLedger(idx) {
+            if (confirm('Delete this entry?')) {
+                ledger.splice(idx, 1);
+                localStorage.setItem('farmLedger', JSON.stringify(ledger));
+                renderLedger();
+            }
+        }
+        document.addEventListener('DOMContentLoaded', renderLedger);
+
+
+        // ── NEIGHBORHOOD ALERT ──
+        async function sendAlert() {
+            if (!lat) { alert('Fetch your GPS location first!'); return; }
+            const disease = document.getElementById('alert-disease').value;
+            const radius = parseFloat(document.getElementById('alert-radius').value || 10);
+            const btn = document.getElementById('btn-alert');
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spin"></div> Scanning...';
+
+            try {
+                const res = await fetch(`${API}/neighborhood-alert`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ lat: parseFloat(lat), lon: parseFloat(lon), disease_name: disease, radius_km: radius })
+                });
+                const d = await res.json();
+                document.getElementById('neighbor-count').textContent = d.affected_users_count;
+                document.getElementById('farmer-chips').innerHTML =
+                    (d.nearby_farmer_names || []).map(n => `<span class="farmer-chip">👨‍🌾 ${n}</span>`).join('') ||
+                    '<span style="color:var(--muted);font-size:13px">No registered farmers in radius.</span>';
+                document.getElementById('al-en').textContent = d.alert_message_en;
+                const alTa = document.getElementById('al-ta');
+                if (alTa) alTa.style.display = 'none'; // Safely hiding it if it still exists in HTML
+                document.getElementById('alert-result').style.display = 'block';
+                document.getElementById('sum-neighbors').textContent = d.affected_users_count;
+                document.getElementById('alert-err').style.display = 'none';
+            } catch (e) {
+                const err = document.getElementById('alert-err');
+                err.style.display = 'flex';
+                document.getElementById('alert-err-msg').textContent = 'Cannot connect to backend. Ensure server is running.';
+            }
+            btn.disabled = false;
+            btn.innerHTML = '<span class="material-icons-round notranslate" translate="no">send</span> Find & Alert Nearby Farmers';
+        }
+        // ── CROP ADVISOR ──
+        let mandiChartInstance = null;
+
+
+        async function getCropRecommendation() {
+            if (!lat) { alert('Fetch your GPS location first!'); return; }
+            const btn = document.querySelector('#page-crop .btn');
+            btn.disabled = true; btn.innerHTML = '<div class="spin"></div> Analyzing Data...';
+            const n = parseFloat(document.getElementById('advisor-n').value) || 90;
+            const p = parseFloat(document.getElementById('advisor-p').value) || 42;
+            const k = parseFloat(document.getElementById('advisor-k').value) || 42;
+            const ph = parseFloat(document.getElementById('advisor-ph').value) || 6.5;
+            try {
+                const res = await fetch(`${API}/predict-crop-analytics`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ n, p, k, ph, lat, lon })
+                });
+                const d = await res.json();
+                document.getElementById('advisor-crop-name').textContent = d.crop.toUpperCase() + ' Analytics';
+                document.getElementById('crop-analytics-grid').innerHTML = d.analytics.map(a => `
+                    <div class="an-card">
+                        <div class="an-title">${a.icon} ${a.label}</div>
+                        <div class="an-val">${a.value}</div>
+                        <div class="an-trend ${a.dir === 'up' ? 'up' : 'down'}">${a.trend}</div>
+                    </div>`).join('');
+                document.getElementById('advisor-result').style.display = 'block';
+                const ctx = document.getElementById('mandiChart').getContext('2d');
+                if (mandiChartInstance) mandiChartInstance.destroy();
+                mandiChartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: d.mandi_forecast.map(f => f.month),
+                        datasets: [{
+                            label: 'Forecasted Price',
+                            data: d.mandi_forecast.map(f => f.price),
+                            borderColor: '#FFB300', tension: 0.3
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            } catch (e) { console.error(e); alert('Analysis Error: ' + e.message); }
+            btn.disabled = false; btn.innerHTML = '<span class="material-icons-round notranslate" translate="no">search</span><span>Get Crop Recommendation</span>';
+        }
+
+        // ── DISEASE SCANNER ──
+        let lastScannedDiseaseKey = null;
+
+        function previewImage(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                const prev = document.getElementById('image-preview');
+                const img = document.getElementById('preview-img');
+                img.src = e.target.result;
+                img.style.display = 'block';
+                prev.classList.add('has-img');
+                // Hide placeholder icons/text
+                prev.querySelectorAll('.material-icons-round, span').forEach(el => el.style.display = 'none');
+                img.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Make image preview area clickable
+        document.addEventListener('DOMContentLoaded', () => {
+            const prev = document.getElementById('image-preview');
+            if (prev) prev.addEventListener('click', () => document.getElementById('disease-image-upload').click());
+        });
+
+        async function scanDisease() {
+            const fileInput = document.getElementById('disease-image-upload');
+            if (!fileInput.files.length) {
+                alert('Please upload a crop image first!');
+                // Trigger file picker
+                fileInput.click();
+                return;
+            }
+
+            const btn = document.querySelector('#page-disease .btn-red');
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spin"></div> Scanning...';
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+
+            try {
+                const res = await fetch(`${API}/predict-disease`, { method: 'POST', body: formData });
+                if (!res.ok) throw new Error(`Server error: ${res.status}`);
+                const d = await res.json();
+
+                lastScannedDiseaseKey = d.disease_key || d.disease || 'default';
+                const diseaseName = lastScannedDiseaseKey.replace(/___/g, ' — ').replace(/_/g, ' ');
+
+                const sevColors = { 'None': '#81C784', 'Moderate': '#FFB74D', 'High': '#FF8A65', 'Severe': '#EF5350' };
+                const sevColor = sevColors[d.severity] || '#FFB74D';
+
+                document.getElementById('scanner-chip').innerHTML = `
+                    <div class="chip-title" style="color:${sevColor}">${diseaseName}</div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0">
+                        <span style="background:rgba(255,255,255,.08);border-radius:8px;padding:4px 12px;font-size:12px">
+                            🎯 ${(d.confidence || 0).toFixed(1)}% Confidence
+                        </span>
+                        <span style="background:rgba(255,255,255,.08);border-radius:8px;padding:4px 12px;font-size:12px;color:${sevColor}">
+                            âš ï¸ ${d.severity || 'Unknown'} Severity
+                        </span>
+                    </div>
+                    <div class="chip-sub">🌿 Organic: ${d.organic_treatment || '—'}</div>
+                    <div class="chip-sub">âš—ï¸ Chemical: ${d.chemical_treatment || '—'}</div>
+                    <div class="chip-ta">🔬 à®¨à¯‹à®¯à¯: ${diseaseName}</div>
+                `;
+                document.getElementById('scanner-result').style.display = 'block';
+
+                // Auto-fill disease in Recovery Plan
+                const sel = document.getElementById('disease-select');
+                if (sel) {
+                    let found = false;
+                    for (let opt of sel.options) {
+                        if (opt.value === lastScannedDiseaseKey) { sel.value = lastScannedDiseaseKey; found = true; break; }
+                    }
+                    if (!found) {
+                        const opt = document.createElement('option');
+                        opt.value = lastScannedDiseaseKey;
+                        opt.textContent = diseaseName;
+                        sel.appendChild(opt);
+                        sel.value = lastScannedDiseaseKey;
+                    }
+                }
+            } catch (e) {
+                alert('Scan failed: ' + e.message + '. Ensure backend is running.');
+            }
+            btn.disabled = false;
+            btn.innerHTML = '<span class="material-icons-round notranslate" translate="no">bug_report</span><span >Scan for Disease</span>';
+        }
+
+        async function checkCure() {
+            const fileInput = document.getElementById('cure-image-upload');
+            if (!fileInput.files.length) return;
+
+            const btn = document.querySelector('#cure-check-card .btn');
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spin"></div> Analyzing Progress...';
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            formData.append('previous_disease', lastScannedDiseaseKey || 'Unknown');
+
+            try {
+                const res = await fetch(`${API}/check-cure`, { method: 'POST', body: formData });
+                const d = await res.json();
+
+                const chip = document.getElementById('cure-chip');
+                const colors = { 'Cured': '#4CAF50', 'Improving': '#8BC34A', 'Stable': '#FFC107', 'Worsening': '#F44336' };
+                const color = colors[d.status] || '#8BC34A';
+
+                chip.innerHTML = `
+                    <div class="chip-title" style="color:${color}">Status: ${d.status}</div>
+                    <div style="margin:8px 0;font-size:13px;color:var(--white)">${d.analysis}</div>
+                    <div style="background:rgba(255,255,255,0.1);height:8px;border-radius:4px;margin:10px 0;overflow:hidden">
+                        <div style="background:${color};width:${d.progress_pct}%;height:100%;transition:width 0.5s"></div>
+                    </div>
+                    <div style="font-size:11px;color:var(--muted)">Recovery Progress: ${d.progress_pct}%</div>
+                    <div style="margin-top:10px;padding:10px;background:rgba(255,255,255,0.05);border-left:3px solid ${color};border-radius:4px;font-size:12px">
+                        <strong>Next Step:</strong> ${d.recommendation}
+                    </div>
+                `;
+                document.getElementById('cure-result').style.display = 'block';
+            } catch (e) {
+                alert('Cure check failed. Ensure backend is running.');
+            }
+            btn.disabled = false;
+            btn.innerHTML = originalHtml;
+        }
+
+        function gotoRecoveryFromScanner() {
+            goto('recovery');
+            if (lastScannedDiseaseKey) {
+                setTimeout(() => loadTimeline(), 200);
+            }
+        }
+
+        function gotoAlertFromScanner() {
+            goto('alert');
+            if (lastScannedDiseaseKey) {
+                const diseaseInput = document.getElementById('alert-disease');
+                if (diseaseInput) diseaseInput.value = lastScannedDiseaseKey;
+            }
+        }
+
+        // ── VOICE AI ──
+        let recognizing = false;
+        // recognition is initialized lazily in initSpeechRecognition()
+
+        // ── Voice AI Weather Strip ────────────────────────────
+        function loadVoiceWeather(userLat, userLon) {
+            const statusEl = document.getElementById('api-status');
+            const wLat = userLat || 12.7409;
+            const wLon = userLon || 77.8253;
+            if (statusEl) statusEl.innerHTML = `✅ Voice AI ready — powered by <code style="color:#69f0ae">Cultivex Backend</code>`;
+
+            fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${wLat}&lon=${wLon}&units=metric&appid=${OW}`)
+                .then(r => r.json())
+                .then(d => {
+                    const city = d.name || 'Hosur';
+                    const temp = d.main?.temp?.toFixed(1) || '--';
+                    const desc = d.weather?.[0]?.description || '--';
+                    const humidity = d.main?.humidity || '--';
+                    const rain = d.rain?.['1h'] || 0;
+                    const locEl = document.getElementById('va-wx-loc');
+                    if (locEl) locEl.textContent = `ðŸ“ ${city}`;
+                    const tempEl = document.getElementById('va-wx-temp'); if (tempEl) tempEl.textContent = `ðŸŒ¡ï¸ ${temp}Â°C`;
+                    const descEl = document.getElementById('va-wx-desc'); if (descEl) descEl.textContent = `â˜ï¸ ${desc.charAt(0).toUpperCase() + desc.slice(1)}`;
+                    const humEl = document.getElementById('va-wx-hum'); if (humEl) humEl.textContent = `💧 ${humidity}%`;
+                    const wEl = document.getElementById('va-wx-warn');
+                    if (wEl) {
+                        if (rain > 5) { wEl.textContent = `âš ï¸ Rain alert: ${rain}mm/hr`; wEl.style.display = 'inline'; }
+                        else if (d.main?.temp > 40) { wEl.textContent = `ðŸ”¥ Heat alert: ${temp}Â°C`; wEl.style.display = 'inline'; }
+                        else wEl.style.display = 'none';
+                    }
+                    window._wxContext = { city, temp, desc, humidity, rain };
+                })
+                .catch(() => {
+                    const el = document.getElementById('va-wx-desc');
+                    if (el) el.textContent = 'âŒ Weather unavailable';
+                });
+        }
+        loadVoiceWeather();
+        setInterval(() => loadVoiceWeather(lat, lon), 600000);
+
+        // Welcome messages per language
+        const VA_WELCOME = {
+            "en-IN": "Welcome! 🌱 Cultivex AI is ready to help you.",
+            "ta-IN": "à®µà®£à®•à¯à®•à®®à¯! 🌱 Cultivex AI à®‰à®¤à®µà®¿à®¯à®¾à®³à®°à¯à®•à¯à®•à¯ à®µà®°à®µà¯‡à®±à¯à®•à®¿à®±à¯‹à®®à¯.",
+            "hi-IN": "à¤¨à¤®à¤¸à¥à¤¤à¥‡! 🌱 Cultivex AI à¤®à¥‡à¤‚ à¤†à¤ªà¤•à¤¾ à¤¸à¥à¤µà¤¾à¤—à¤¤ à¤¹à¥ˆà¥¤",
+            "te-IN": "à°¨à°®à°¸à±à°•à°¾à°°à°‚! 🌱 Cultivex AI à°•à°¿ à°¸à±à°µà°¾à°—à°¤à°‚.",
+            "ml-IN": "à´¸àµà´µà´¾à´—à´¤à´‚! 🌱 Cultivex AI-à´²àµ‡à´•àµà´•àµ à´¸àµà´µà´¾à´—à´¤à´‚.",
+            "kn-IN": "à²¨à²®à²¸à³à²•à²¾à²°! 🌱 Cultivex AI à²—à³† à²¸à³à²µà²¾à²—à²¤.",
+            "mr-IN": "à¤¨à¤®à¤¸à¥à¤•à¤¾à¤°! 🌱 Cultivex AI à¤®à¤§à¥à¤¯à¥‡ à¤†à¤ªà¤²à¥‡ à¤¸à¥à¤µà¤¾à¤—à¤¤ à¤†à¤¹à¥‡.",
+            "bn-IN": "à¦¸à§à¦¬à¦¾à¦—à¦¤à¦®! 🌱 Cultivex AI-à¦¤à§‡ à¦†à¦ªà¦¨à¦¾à¦•à§‡ à¦¸à§à¦¬à¦¾à¦—à¦¤à¥¤",
+            "gu-IN": "àª¸à«àªµàª¾àª—àª¤ àª›à«‡! 🌱 Cultivex AI àª®àª¾àª‚ àª†àªªàª¨à«àª‚ àª¸à«àªµàª¾àª—àª¤ àª›à«‡.",
+            "ur-IN": "Ø®ÙˆØ´ Ø¢Ù…Ø¯ÛŒØ¯! 🌱 Cultivex AI Ù…ÛŒÚº Ø¢Ù¾ Ú©Ø§ Ø®ÛŒØ± Ù…Ù‚Ø¯Ù… ÛÛ’Û”",
+        };
+
+        function setVoiceWelcome(lang) {
+            const box = document.getElementById('voice-chat-box');
+            if (!box) return;
+            const msg = VA_WELCOME[lang] || VA_WELCOME["en-IN"];
+            box.innerHTML = `
+                <div style="align-self:flex-start;max-width:90%;background:rgba(255,255,255,.06);border:1px solid rgba(0,230,100,.12);padding:12px 16px;border-radius:16px 16px 16px 4px;font-size:13px;line-height:1.55;color:#e8f5e9;font-family:'Outfit','Noto Sans Tamil',sans-serif;">
+                    <div style="font-size:9px;color:#00e676;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px;display:flex;align-items:center;gap:4px;">
+                        <span class="material-icons-round notranslate" translate="no" style="font-size:11px">smart_toy</span>Cultivex AI
+                    </div>
+                    ${msg}
+                </div>`;
+        }
+
+        // Add welcome message to chat box on load
+        (function initVoiceWelcome() {
+            const langSel = document.getElementById('voice-lang-select');
+            const defaultLang = langSel ? langSel.value : 'ta-IN';
+            setVoiceWelcome(defaultLang);
+            // Update welcome when language changes
+            if (langSel) {
+                langSel.addEventListener('change', function () {
+                    setVoiceWelcome(this.value);
+                });
+            }
+        })();
+
+        let recognition = null;
+
+        function initSpeechRecognition() {
+            if (recognition) return true; // already initialised
+            if (!('webkitSpeechRecognition' in window || 'SpeechRecognition' in window)) {
+                return false;
+            }
+            const SpeechAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechAPI();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+
+            recognition.onstart = function () {
+                recognizing = true;
+                document.getElementById('mic-icon').textContent = 'mic_none';
+                const btn = document.getElementById('btn-mic');
+                btn.style.transform = 'scale(1.1)';
+                btn.style.background = 'linear-gradient(135deg,#b71c1c,#e53935)';
+                btn.style.boxShadow = '0 0 24px rgba(229,57,53,.5)';
+                document.getElementById('stt-status').innerHTML = '<span>🎙️ Listeningâ€¦ speak now!</span>';
+            };
+
+            recognition.onerror = function (event) {
+                console.error('Speech recognition error', event.error);
+                const msgs = {
+                    'not-allowed': 'âš ï¸ Microphone access denied. Click the 🔒 icon in the address bar and allow microphone.',
+                    'no-speech': '🤫 No speech detected. Please try again.',
+                    'network': 'ðŸŒ Network error. Check your internet connection.',
+                    'aborted': 'Recording cancelled.'
+                };
+                document.getElementById('stt-status').textContent = msgs[event.error] || ('Error: ' + event.error);
+                resetMic();
+            };
+
+            recognition.onend = function () { resetMic(); };
+
+            recognition.onresult = function (event) {
+                const transcript = event.results[0][0].transcript;
+                document.getElementById('stt-status').textContent = 'Processing: "' + transcript + '"';
+                addChatMessage(transcript, 'user');
+                sendToVoiceAI(transcript);
+            };
+            return true;
+        }
+
+        function toggleVoiceRecording() {
+            if (recognizing && recognition) { recognition.stop(); resetMic(); return; }
+
+            if (!initSpeechRecognition()) {
+                document.getElementById('stt-status').textContent = 'âš ï¸ Speech not supported. Use the text box below or open in Chrome/Edge.';
+                return;
+            }
+
+            recognition.lang = document.getElementById('voice-lang-select').value;
+            try {
+                recognition.start();
+            } catch (e) {
+                console.error('Mic start error:', e);
+                document.getElementById('stt-status').textContent = 'âŒ Could not start mic. Please try again.';
+                resetMic();
+            }
+        }
+
+        function sendVoiceTextInput() {
+            const input = document.getElementById('voice-text-input');
+            const txt = input.value.trim();
+            if (txt) { addChatMessage(txt, 'user'); sendToVoiceAI(txt); input.value = ''; }
+        }
+
+        function handleVoiceInputKey(e) { if (e.key === 'Enter') sendVoiceTextInput(); }
+
+        function resetMic() {
+            recognizing = false;
+            const btn = document.getElementById('btn-mic');
+            if (btn) {
+                document.getElementById('mic-icon').textContent = 'mic';
+                btn.style.transform = 'scale(1)';
+                btn.style.background = 'linear-gradient(135deg,#2e7d32,#43a047)';
+                btn.style.boxShadow = '0 0 22px rgba(0,200,80,.4)';
+            }
+            const st = document.getElementById('stt-status');
+            if (st && st.textContent.includes('Listening'))
+                st.innerHTML = '<span>Tap 🎙️ or type belowâ€¦</span>';
+        }
+
+        function addChatMessage(text, sender, isAgri = false, city = '') {
+            const box = document.getElementById('voice-chat-box');
+            if (!box) return;
+            if (sender === 'user') {
+                box.innerHTML += `
+                    <div style="align-self:flex-end;max-width:82%;background:linear-gradient(135deg,#004d1a,#006634);border:1px solid rgba(0,200,80,.25);padding:11px 15px;border-radius:16px 16px 4px 16px;font-size:13px;line-height:1.5;color:#e8f5e9;font-family:'Outfit',sans-serif;">
+                        ${text}
+                    </div>`;
+            } else {
+                const locTag = (isAgri && city)
+                    ? `<span style="background:rgba(0,200,80,.15);border:1px solid rgba(0,200,80,.3);border-radius:20px;padding:1px 7px;font-size:9px;color:#69f0ae;font-weight:700;letter-spacing:.5px;margin-left:5px;">ðŸ“ ${city}</span>`
+                    : '';
+                box.innerHTML += `
+                    <div style="align-self:flex-start;max-width:82%;background:rgba(255,255,255,.06);border:1px solid rgba(0,230,100,.12);padding:11px 15px;border-radius:16px 16px 16px 4px;font-size:13px;line-height:1.55;color:#e8f5e9;font-family:'Outfit','Noto Sans Tamil',sans-serif;">
+                        <div style="font-size:9px;color:#00e676;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px;display:flex;align-items:center;gap:4px;">
+                            <span class="material-icons-round notranslate" translate="no" style="font-size:11px">smart_toy</span>Cultivex AI${locTag}
+                        </div>
+                        ${text}
+                    </div>`;
+            }
+            box.scrollTop = box.scrollHeight;
+        }
+
+        // Show/hide agri badge in header with city name
+        function setAgriBadge(isAgri, city) {
+            const b = document.getElementById('va-agri-badge');
+            if (b) {
+                b.style.display = isAgri ? 'inline-flex' : 'none';
+                if (isAgri && city) b.textContent = `ðŸ“ ${city} FARM MODE`;
+            }
+        }
+
+        async function sendToVoiceAI(text) {
+            const langSel = document.getElementById('voice-lang-select').value;
+            const cityName = (document.getElementById('va-wx-loc')?.textContent || '').replace('ðŸ“ ', '').trim();
+            const userLat = lat ? parseFloat(lat) : 12.7409;
+            const userLon = lon ? parseFloat(lon) : 77.8253;
+
+            document.getElementById('stt-status').textContent = 'âš™ï¸ Cultivex AI thinkingâ€¦';
+            const box = document.getElementById('voice-chat-box');
+            const typingId = 'va-typing-' + Date.now();
+            box.innerHTML += '<div id="' + typingId + '" style="align-self:flex-start;opacity:.7;font-size:13px;color:#78909c;padding:10px 14px;background:rgba(255,255,255,.04);border-radius:12px;">🤔 Thinkingâ€¦</div>';
+            box.scrollTop = box.scrollHeight;
+
+            try {
+                const r = await fetch(`${API}/api/voice-chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: text,
+                        language: langSel,
+                        lat: userLat,
+                        lon: userLon,
+                        city: cityName
+                    })
+                });
+                if (!r.ok) throw new Error('Server error ' + r.status);
+                const d = await r.json();
+                document.getElementById(typingId)?.remove();
+                const reply = d.reply || 'Sorry, no response generated.';
+                setAgriBadge(d.is_agri, d.location || cityName);
+                addChatMessage(reply, 'bot', d.is_agri, d.location || cityName);
+                document.getElementById('stt-status').textContent = '🔊 Speakingâ€¦';
+                speakReply(reply, langSel);
+            } catch (e) {
+                document.getElementById(typingId)?.remove();
+                addChatMessage('âŒ Cannot connect to backend. Make sure the server on port 8085 is running.', 'bot');
+                document.getElementById('stt-status').textContent = 'âŒ Backend offline';
+                console.error('Cultivex AI error:', e);
+            }
+        }
+
+
+        function speakReply(text, lang) {
+            const waveRow = document.getElementById('va-wave-row');
+            const statusEl = document.getElementById('stt-status');
+            if (!window.speechSynthesis) {
+                if (statusEl) statusEl.textContent = 'Tap 🎙️ or type belowâ€¦';
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const cleanText = text.replace(/[*_#`~>]/g, '').replace(/\n/g, ' ').substring(0, 400);
+            const utter = new SpeechSynthesisUtterance(cleanText);
+            const langMap = { 'ta-IN': 'ta-IN', 'hi-IN': 'hi-IN', 'te-IN': 'te-IN', 'ml-IN': 'ml-IN', 'kn-IN': 'kn-IN', 'mr-IN': 'mr-IN', 'bn-IN': 'bn-IN', 'gu-IN': 'gu-IN', 'ur-IN': 'ur-IN', 'en-IN': 'en-IN' };
+            utter.lang = langMap[lang] || 'en-IN';
+            utter.rate = 0.92;
+            utter.pitch = 1.05;
+            if (waveRow) waveRow.style.display = 'flex';
+            if (statusEl) statusEl.textContent = '🔊 AI speakingâ€¦';
+            utter.onend = () => {
+                if (waveRow) waveRow.style.display = 'none';
+                if (statusEl) statusEl.textContent = 'Tap 🎙️ or type belowâ€¦';
+            };
+            utter.onerror = () => {
+                if (waveRow) waveRow.style.display = 'none';
+                if (statusEl) statusEl.textContent = 'Tap 🎙️ or type belowâ€¦';
+            };
+            window.speechSynthesis.speak(utter);
+        }
+
+        // ── GOOGLE TRANSLATE INIT ──
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'en',
+                includedLanguages: 'en,ta,hi,te,ml,kn,mr,bn,gu,pa,ur,or',
+                autoDisplay: false
+            }, 'google_translate_element');
+        }
+
+        function changeLanguageByCookie(lang) {
+            document.cookie = `googtrans=/en/${lang}; path=/`;
+            document.cookie = `googtrans=/en/${lang}; domain=${location.hostname}; path=/`;
+            window.location.reload();
+        }
+    </script>
+    <script type="text/javascript"
+        src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+    <style>
+        /* Fully hide the intrusive Google Translate Top Banner & Tooltips */
+        .goog-te-banner-frame {
+            display: none !important;
+        }
+
+        .goog-te-banner-frame.skiptranslate {
+            display: none !important;
+        }
+
+        iframe.skiptranslate {
+            display: none !important;
+            visibility: hidden !important;
+        }
+
+        body>.skiptranslate {
+            display: none !important;
+        }
+
+        #goog-gt-tt,
+        .goog-te-balloon-frame {
+            display: none !important;
+        }
+
+        .goog-text-highlight {
+            background-color: transparent !important;
+            box-shadow: none !important;
+        }
+
+        body {
+            top: 0px !important;
+            position: static !important;
+        }
+
+        html.translated-ltr,
+        body.translated-ltr {
+            margin-top: 0px !important;
+            padding-top: 0px !important;
+            top: 0px !important;
+        }
+    </style>
+</body>
+
+</html>

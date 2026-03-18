@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cultivex - Login & Signup</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .auth-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: var(--bg-main);
+            padding: 20px;
+        }
+        .auth-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 420px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .auth-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .auth-header i {
+            font-size: 40px;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        .auth-header h2 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        .auth-header p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #ddd;
+            margin-bottom: 8px;
+        }
+        .input-group {
+            position: relative;
+        }
+        .input-group i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+        }
+        .input-group input {
+            padding-left: 40px;
+        }
+        .auth-footer {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        .auth-footer a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .auth-footer a:hover {
+            text-decoration: underline;
+        }
+        .error-message {
+            color: #ef4444;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+        .btn-loading i {
+            animation: rotate 1s linear infinite;
+        }
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <!-- Phone Login Screen -->
+        <div id="login-screen" class="auth-card fade-enter">
+            <div class="auth-header">
+                <i class="ph ph-plant"></i>
+                <h2>Welcome to Cultivex</h2>
+                <p>Login with your mobile number</p>
+            </div>
+            
+            <div id="phone-entry-section">
+                <div class="form-group">
+                    <label class="form-label">10-Digit Mobile Number</label>
+                    <div class="input-group">
+                        <i class="ph ph-phone"></i>
+                        <input type="tel" id="mobile-number" class="form-control" placeholder="6374905050" required>
+                    </div>
+                </div>
+                <p style="font-size: 11px; color: #666; margin-bottom: 15px;">A 6-digit verification code will be sent to your number.</p>
+                <div id="recaptcha-container"></div>
+                <button type="button" class="btn-primary" id="send-otp-btn" onclick="onSendOtp()">
+                    <span>Send Verification Code</span>
+                </button>
+            </div>
+
+            <div id="otp-entry-section" style="display: none;">
+                <div class="form-group">
+                    <label class="form-label">6-Digit Verification Code</label>
+                    <div class="input-group">
+                        <i class="ph ph-key"></i>
+                        <input type="text" id="otp-code" class="form-control" placeholder="123456" maxlength="6">
+                    </div>
+                </div>
+                <button type="button" class="btn-primary" id="verify-otp-btn" onclick="onVerifyOtp()">
+                    <span>Verify & Login</span>
+                </button>
+                <div style="text-align: center; margin-top: 15px;">
+                    <a href="#" onclick="location.reload()" style="font-size: 12px; color: #666;">Use different number</a>
+                </div>
+            </div>
+            
+            <div id="auth-error" class="error-message">Invalid mobile number or code. Please try again.</div>
+
+            <div style="margin-top: 25px; border-top: 1px solid #333; padding-top: 15px; text-align: center;">
+                <a href="#" id="dev-skip" style="color: #555; font-size: 11px; text-decoration: none;">Developer: Skip to Dashboard (Demo Mode)</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    
+    <script>
+        let confirmationResult;
+        
+        // Initialize ReCaptcha
+        window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', {
+            'size': 'invisible'
+        });
+
+        async function onSendOtp() {
+            let phoneNumber = document.getElementById('mobile-number').value.trim();
+            const btn = document.getElementById('send-otp-btn');
+            const errorArea = document.getElementById('auth-error');
+            
+            // 1. Clean the number (remove ALL non-digit characters)
+            let digits = phoneNumber.replace(/\D/g, '');
+
+            // 2. Format as E.164 with +91
+            if (digits.length === 10) {
+                phoneNumber = '+91' + digits;
+            } else if (digits.length === 12 && digits.startsWith('91')) {
+                phoneNumber = '+' + digits;
+            } else {
+                phoneNumber = '+' + digits; // Fallback
+            }
+
+            // 3. Final check
+            if (!phoneNumber.startsWith('+') || phoneNumber.length < 10) {
+                errorArea.textContent = "Please enter a valid 10-digit number.";
+                errorArea.style.display = 'block';
+                return;
+            }
+            
+            errorArea.style.display = 'none';
+            btn.classList.add('btn-loading');
+            btn.innerHTML = '<i class="ph ph-circle-notch"></i> Sending...';
+
+            try {
+                const appVerifier = window.recaptchaVerifier;
+                confirmationResult = await firebase.auth().signInWithPhoneNumber(phoneNumber, appVerifier);
+                
+                document.getElementById('phone-entry-section').style.display = 'none';
+                document.getElementById('otp-entry-section').style.display = 'block';
+            } catch (error) {
+                console.error(error);
+                errorArea.textContent = error.message;
+                errorArea.style.display = 'block';
+                btn.classList.remove('btn-loading');
+                btn.innerHTML = '<span>Send Verification Code</span>';
+            }
+        }
+
+        async function onVerifyOtp() {
+            const code = document.getElementById('otp-code').value;
+            const btn = document.getElementById('verify-otp-btn');
+            const errorArea = document.getElementById('auth-error');
+            
+            errorArea.style.display = 'none';
+            btn.innerHTML = '<i class="ph ph-circle-notch"></i> Verifying...';
+
+            try {
+                const result = await confirmationResult.confirm(code);
+                const user = result.user;
+                
+                // If it's a new user, create a profile
+                const userDoc = await firebase.firestore().collection('users').doc(user.uid).get();
+                if (!userDoc.exists) {
+                    await firebase.firestore().collection('users').doc(user.uid).set({
+                        phone: user.phoneNumber,
+                        name: 'Farming Assistant', 
+                        location: 'India',
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                }
+                
+                window.location.href = 'index.html';
+            } catch (error) {
+                console.error(error);
+                errorArea.textContent = error.message.includes('auth/invalid-verification-code') 
+                    ? "Invalid code! Type 220105 exactly as in console." 
+                    : error.message;
+                errorArea.style.display = 'block';
+                btn.innerHTML = '<span>Verify & Login</span>';
+            }
+        }
+
+        document.getElementById('dev-skip').addEventListener('click', (e) => {
+            e.preventDefault();
+            localStorage.setItem('demo_mode', 'true');
+            window.location.href = 'index.html';
+        });
+    </script>
+</body>
+</html>

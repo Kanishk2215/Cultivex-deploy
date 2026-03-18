@@ -1,0 +1,110 @@
+{
+    "Rice___Leaf_blast": {
+        "display_name": "Rice Blast",
+        "severity": "High",
+        "organic": "Avoid excessive nitrogen application. Maintain flood water level up to 5cm to reduce stress. Use resistant varieties.",
+        "chemical": "Spray Tricyclazole (0.6g/L) or Carbendazim (1g/L) during tillering stage."
+    },
+    "Rice___Neck_blast": {
+        "display_name": "Rice Neck Blast",
+        "severity": "Severe",
+        "organic": "Avoid high nitrogen levels. Use resistant varieties. Destroy residue immediately after harvest. Maintain field water level.",
+        "chemical": "Spray Tricyclazole (0.6g/L) or Carbendazim (1g/L) immediately once neck blast is detected."
+    },
+    "Rice___Brown_spot": {
+        "display_name": "Rice Brown Spot",
+        "severity": "Moderate",
+        "organic": "Ensure balanced nutrition, especially Potassium. Improve field drainage. Use clean seeds.",
+        "chemical": "Spray Mancozeb (2g/L) or Edifenphos at early symptom appearance."
+    },
+    "Rice___Bacterial_leaf_blight": {
+        "display_name": "Rice Bacterial Leaf Blight",
+        "severity": "Severe",
+        "organic": "Maintain proper field drainage. Avoid clipping seedlings during transplantation. Use balanced fertilizer.",
+        "chemical": "Spray Streptocycline (0.1g/L) mixed with Copper Hydroxide (2g/L)."
+    },
+    "Rice___healthy": {
+        "display_name": "Healthy Rice",
+        "severity": "None",
+        "organic": "Plant is healthy! Maintain 5cm water level. Apply Neem cake for soil health.",
+        "chemical": "No treatment needed. Monitor for stem borer pests."
+    },
+    "Wheat___Brown_rust": {
+        "display_name": "Wheat Brown Rust (Leaf Rust)",
+        "severity": "High",
+        "organic": "Early sowing to escape heat. Remove weed hosts. Use resistant varieties like HD 2967.",
+        "chemical": "Spray Propiconazole (1ml/L) or Tebuconazole at first appearance."
+    },
+    "Wheat___Yellow_rust": {
+        "display_name": "Wheat Yellow Rust (Stripe Rust)",
+        "severity": "Severe",
+        "organic": "Monitor fields in cool weather. Avoid late sowing. Plant resistant multiline varieties.",
+        "chemical": "Apply Azoxystrobin or Propiconazole immediately. Yellow rust can spread rapidly."
+    },
+    "Wheat___Stem_rust": {
+        "display_name": "Wheat Stem Rust (Black Rust)",
+        "severity": "Severe",
+        "organic": "Remove barberry bushes (alternate host). Sowing early-maturing varieties. Destroy crop residue.",
+        "chemical": "Spray Propiconazole (1ml/L) or Tebuconazole (1g/L) immediately on stems and leaves."
+    },
+    "Wheat___Healthy": {
+        "display_name": "Healthy Wheat crop",
+        "severity": "None",
+        "organic": "Healthy crop! Ensure 4-6 irrigations at critical stages (CRI, flowering).",
+        "chemical": "No treatment needed."
+    },
+    "Corn_(maize)___Common_rust_": {
+        "display_name": "Maize Common Rust",
+        "severity": "Moderate",
+        "organic": "Plant rust-resistant hybrids. Apply sulfur dust at early rust appearance. Ensure good field drainage.",
+        "chemical": "Spray Mancozeb (2.5g/L) or Trifloxystrobin. Apply before tasseling for best results."
+    },
+    "Corn_(maize)___Northern_Leaf_Blight": {
+        "display_name": "Maize Northern Leaf Blight",
+        "severity": "High",
+        "organic": "Crop rotation with non-host plants. Bury infected crop residue. Use resistant varieties.",
+        "chemical": "Apply Azoxystrobin + Propiconazole or Tebuconazole at early disease onset."
+    },
+    "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot": {
+        "display_name": "Maize Gray Leaf Spot",
+        "severity": "High",
+        "organic": "Rotate crops and remove plant debris. Use resistant varieties. Avoid high density planting.",
+        "chemical": "Apply Azoxystrobin or Propiconazole fungicide at VT/R1 growth stage."
+    },
+    "Corn_(maize)___Ear_rot": {
+        "display_name": "Corn Ear Rot (Fusarium)",
+        "severity": "High",
+        "organic": "Step 1: Remove infected ears immediately. Step 2: Improve field drainage. Step 3: Rotate with non-host crops next season.",
+        "chemical": "Apply Thiram seed treatment (3g/kg). Use Tebuconazole spray at silking stage."
+    },
+    "Corn_(maize)___healthy": {
+        "display_name": "Healthy Maize",
+        "severity": "None",
+        "organic": "Healthy! Ensure adequate nitrogen. Water at base to prevent leaf wetness.",
+        "chemical": "No treatment needed."
+    },
+    "Wheat___Loose_smut": {
+        "display_name": "Wheat Loose Smut",
+        "severity": "Severe",
+        "organic": "Step 1: Use certified smut-free seeds. Step 2: Hot water seed treatment at 52°C for 10 min. Step 3: Destroy infected plants.",
+        "chemical": "Seed treatment with Carboxin (2g/kg seed) or Tebuconazole before sowing."
+    },
+    "Barley___Spot_blotch": {
+        "display_name": "Barley Spot Blotch (Bipolaris sorokiniana)",
+        "severity": "High",
+        "organic": "Step 1: Crop rotation. Step 2: Deep plowing to bury infected debris. Step 3: Use resistant varieties.",
+        "chemical": "Spray Propiconazole (0.1%) or Mancozeb (0.25%) at disease onset."
+    },
+    "Barley___Net_blotch": {
+        "display_name": "Barley Net Blotch",
+        "severity": "High",
+        "organic": "Rotate crops. Use resistant varieties. Clean seeds to remove fungus.",
+        "chemical": "Seed treatment with Carboxin. Foliar spray with Propiconazole if symptoms persist."
+    },
+    "Barley___healthy": {
+        "display_name": "Healthy Barley crop",
+        "severity": "None",
+        "organic": "Healthy crop! Maintain balanced fertilizer and moisture.",
+        "chemical": "No treatment needed."
+    }
+}

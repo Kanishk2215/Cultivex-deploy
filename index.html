@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cultivex: AI-Powered Smart Farming</title>
+    <meta name="description" content="AI-driven insights for farmers: Crop recommendations, disease scanning, market prices, and weather advisory.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    <script src="i18n.js"></script>
+    <script>
+        // API Configuration
+        window.API_BASE_URL = window._BACKEND_URL || 'http://localhost:8085';
+        window.OW_API_KEY = '5cdc9500d39a21aca78d8b87f0b66728';
+
+        function changeLanguage(lang) {
+            localStorage.setItem('user_lang', lang);
+            updateUITranslations(lang);
+            // Optionally reload to update dynamic content or modules
+            if (typeof window.renderCurrentModule === 'function') {
+                window.renderCurrentModule();
+            }
+        }
+
+        function updateUITranslations(lang) {
+            const dictionary = window.translations[lang] || window.translations['en'];
+            document.querySelectorAll('[data-t]').forEach(el => {
+                const key = el.getAttribute('data-t');
+                if (dictionary[key]) {
+                    if (el.tagName === 'INPUT') {
+                        el.placeholder = dictionary[key];
+                    } else {
+                        // Keep internal icons if present
+                        const icon = el.querySelector('i');
+                        if (icon) {
+                            el.innerHTML = '';
+                            el.appendChild(icon);
+                            el.appendChild(document.createTextNode(' ' + dictionary[key]));
+                        } else {
+                            el.textContent = dictionary[key];
+                        }
+                    }
+                }
+            });
+            document.documentElement.lang = lang;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedLang = localStorage.getItem('user_lang') || 'en';
+            document.getElementById('custom-lang').value = savedLang;
+            updateUITranslations(savedLang);
+        });
+    </script>
+    <style>
+        .lang-toggle {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: #22C55E;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            outline: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%2322C55E' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            background-size: 12px;
+            padding-right: 28px;
+        }
+        .lang-toggle:hover { background: rgba(34, 197, 94, 0.15); border-color: #22C55E; }
+        .lang-toggle option { background: #111; color: #fff; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <i class="ph ph-plant"></i>
+                <h2>Cultivex</h2>
+            </div>
+            
+            <nav class="nav-links">
+                <p class="nav-label" data-t="main_features">Main Features</p>
+                <button class="nav-item active" data-module="dashboard" data-t="dashboard">
+                    <i class="ph ph-squares-four"></i> Dashboard
+                </button>
+                <button class="nav-item" data-module="crop" data-t="crop">
+                    <i class="ph ph-leaf"></i> Crop Recommendation
+                </button>
+                <button class="nav-item" data-module="disease" data-t="disease">
+                    <i class="ph ph-scan"></i> Disease Detection
+                </button>
+                <button class="nav-item" data-module="weather" data-t="weather">
+                    <i class="ph ph-cloud-sun"></i> Weather Analysis
+                </button>
+                <button class="nav-item" data-module="soil" data-t="soil">
+                    <i class="ph ph-drop"></i> Soil Moisture
+                </button>
+                <button class="nav-item" data-module="mandi" data-t="mandi">
+                    <i class="ph ph-currency-inr"></i> Market Prices
+                </button>
+                
+                <p class="nav-label mt-4" data-t="tools">Tools</p>
+                <button class="nav-item" data-module="analytics" data-t="analytics">
+                    <i class="ph ph-chart-line-up"></i> Analytics
+                </button>
+                <button class="nav-item" data-module="ledger" data-t="ledger">
+                    <i class="ph ph-notebook"></i> Farm Ledger
+                </button>
+
+                <p class="nav-label mt-4" data-t="ai_assistant">AI Assistant</p>
+                <button class="nav-item" data-module="ai" data-t="ai">
+                    <i class="ph ph-robot"></i> Chat & Voice
+                </button>
+            </nav>
+
+            <div class="user-profile nav-item" data-module="profile" style="cursor:pointer; padding: 10px; margin: 20px 0;">
+                <div class="avatar" id="sidebar-avatar">F</div>
+                <div class="user-info">
+                    <p class="user-name" id="sidebar-name" data-t="farmer">Farmer User</p>
+                    <p class="user-email" id="sidebar-email">farmer@email.com</p>
+                </div>
+            </div>
+            
+            <div class="sidebar-footer">
+                <button class="nav-item" data-module="settings" data-t="settings"><i class="ph ph-gear"></i> Settings</button>
+                <button class="nav-item" id="logout-btn" data-t="logout"><i class="ph ph-sign-out"></i> Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="top-header">
+                <div class="mobile-toggle">
+                    <i class="ph ph-list"></i>
+                </div>
+                <!-- Search bar -->
+                <div class="search-bar">
+                    <i class="ph ph-magnifying-glass"></i>
+                    <input type="text" data-t="search_placeholder" placeholder="Search crops, diseases, markets...">
+                </div>
+                <div class="header-actions">
+                    <!-- Custom Language Selector -->
+                    <select class="lang-toggle" id="custom-lang" onchange="changeLanguage(this.value)">
+                        <option value="en">English</option>
+                        <option value="ta">தமிழ் (Tamil)</option>
+                        <option value="hi">हिन्दी (Hindi)</option>
+                        <option value="te">తెలుగు (Telugu)</option>
+                        <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                        <option value="ml">മലയാളம் (Malayalam)</option>
+                        <option value="mr">मराठी (Marathi)</option>
+                        <option value="bn">বাংলা (Bengali)</option>
+                        <option value="gu">ગુજરાતી (Gujarati)</option>
+                        <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+                    </select>
+
+                    <button class="icon-btn"><i class="ph ph-bell"></i><span class="badge"></span></button>
+                    <!-- Small profile -->
+                    <div class="header-profile nav-item" data-module="profile" style="cursor:pointer;">
+                        <div class="avatar-small" id="header-avatar">F</div>
+                        <div class="hp-info">
+                            <span class="hp-name" id="header-name" data-t="farmer">Farmer</span>
+                            <span class="hp-status" data-t="active">Active</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Module Title -->
+            <div class="module-header">
+                <h1 id="page-title" data-t="title_system">Smart Crop Advisory System</h1>
+                <p id="page-subtitle" data-t="subtitle_system">Empowering farmers with AI-driven insights for better harvest decisions</p>
+            </div>
+
+            <div id="module-container" class="module-container fade-enter">
+                <!-- Dynamic content will be injected here -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Bottom Navigation for Mobile -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" data-module="dashboard">
+            <i class="ph ph-squares-four"></i>
+            <span data-t="dashboard">Home</span>
+        </button>
+        <button class="nav-item" data-module="crop">
+            <i class="ph ph-leaf"></i>
+            <span data-t="crop">Crops</span>
+        </button>
+        <button class="nav-item" data-module="ai">
+            <i class="ph ph-chat-circle-dots"></i>
+            <span data-t="ai">AI Chat</span>
+        </button>
+        <button class="nav-item" data-module="settings">
+            <i class="ph ph-gear"></i>
+            <span data-t="settings">Settings</span>
+        </button>
+    </nav>
+
+    <!-- AI Floating Voice Button -->
+    <div class="floating-voice-btn" id="voice-btn">
+        <div class="ripple"></div>
+        <i class="ph ph-microphone"></i>
+    </div>
+
+    <script src="soil_moisture.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

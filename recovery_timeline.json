@@ -1,0 +1,197 @@
+{
+    "default": {
+        "days": [
+            {
+                "day": 1,
+                "en": "Identify & Isolate: Remove visibly infected leaves/branches. Do NOT compost them.",
+                "ta": "கண்டறிதல்: நோயுற்ற இலைகளை அகற்றி தனிமைப்படுத்துங்கள்."
+            },
+            {
+                "day": 2,
+                "en": "First Spray: Apply organic neem oil (2%) or copper-based fungicide to affected area.",
+                "ta": "முதல் தெளிப்பு: வேப்பெண்ணெய் (2%) அல்லது செம்பு கலவை தெளிக்கவும்."
+            },
+            {
+                "day": 3,
+                "en": "Soil Treatment: Apply balanced NPK fertilizer to boost plant immune response.",
+                "ta": "மண் சிகிச்சை: NPK உரம் இட்டு செடியின் எதிர்ப்பு திறனை அதிகரிக்கவும்."
+            },
+            {
+                "day": 4,
+                "en": "Monitor: Check spread. If extending, apply chemical fungicide (Mancozeb 2g/L).",
+                "ta": "கண்காணிப்பு: நோய் பரவினால் மேன்கோசெப் (2g/L) தெளிக்கவும்."
+            },
+            {
+                "day": 5,
+                "en": "Second Spray: Repeat organic or chemical treatment. Ensure full leaf coverage.",
+                "ta": "இரண்டாம் தெளிப்பு: முழு இலை மேற்பரப்பிலும் மருந்து படும்படி தெளிக்கவும்."
+            },
+            {
+                "day": 6,
+                "en": "Recovery Check: New healthy growth should appear. Remove any remaining infected parts.",
+                "ta": "மீட்சி சோதனை: புதிய ஆரோக்கியமான வளர்ச்சி தெரியவேண்டும். மீதமுள்ள நோயுற்ற பகுதிகளை அகற்றவும்."
+            },
+            {
+                "day": 7,
+                "en": "Prevention: Apply preventive spray (neem), improve drainage, and monitor weekly.",
+                "ta": "தடுப்பு: வேப்பெண்ணெய் தெளித்து வடிகால் மேம்படுத்தவும். வாராந்திர கண்காணிப்பு தொடரவும்."
+            }
+        ]
+    },
+    "Tomato___Early_blight": {
+        "days": [
+            {
+                "day": 1,
+                "en": "Remove all lower leaves showing brown concentric rings immediately.",
+                "ta": "வட்ட வடிவ பழுப்பு புள்ளிகள் உள்ள கீழ் இலைகளை உடனே அகற்றவும்."
+            },
+            {
+                "day": 2,
+                "en": "Spray Mancozeb (2g/L) + Sticker. Avoid wetting stem base.",
+                "ta": "மேன்கோசெப் (2g/L) + ஸ்டிக்கர் தெளிக்கவும். தண்டு அடிப்பகுதியை நனைக்காதீர்கள்."
+            },
+            {
+                "day": 3,
+                "en": "Apply calcium nitrate foliar spray to strengthen cell walls.",
+                "ta": "கால்சியம் நைட்ரேட் தெளித்து செல் சுவர்களை வலுப்படுத்தவும்."
+            },
+            {
+                "day": 4,
+                "en": "Stake plants higher for better air circulation. Monitor new leaves.",
+                "ta": "செடிகளை உயரமாக கட்டி காற்று சுழற்சி மேம்படுத்தவும். புதிய இலைகளை சோதிக்கவும்."
+            },
+            {
+                "day": 5,
+                "en": "Repeat Mancozeb spray. Check if spots stopped spreading.",
+                "ta": "மேன்கோசெப் மீண்டும் தெளிக்கவும். புள்ளிகள் நிறுத்தமானதா என சோதிக்கவும்."
+            },
+            {
+                "day": 6,
+                "en": "New healthy leaves with no spots = recovery. Continue preventive neem spray.",
+                "ta": "புதிய இலைகளில் புள்ளி இல்லையெனில் மீட்சி. வேப்பெண்ணெய் தொடர்ந்து தெளிக்கவும்."
+            },
+            {
+                "day": 7,
+                "en": "Preventive: Mulch around base to prevent soil splash. Monitor weekly.",
+                "ta": "தடுப்பு: வேர் பகுதியில் மல்ச் போடவும். வாராந்திர கண்காணிப்பு தொடரவும்."
+            }
+        ]
+    },
+    "Tomato___Late_blight": {
+        "days": [
+            {
+                "day": 1,
+                "en": "URGENT: Remove and BURN all infected plants. Do not compost. Warn neighbors.",
+                "ta": "அவசரம்: நோயுற்ற செடிகளை எரிக்கவும். அண்டை விவசாயிகளுக்கு எச்சரிக்கவும்."
+            },
+            {
+                "day": 2,
+                "en": "Apply Metalaxyl + Mancozeb (Ridomil) immediately to remaining healthy plants.",
+                "ta": "மீதமுள்ள ஆரோக்கியமான செடிகளில் ரிடோமில் உடனடியாக தெளிக்கவும்."
+            },
+            {
+                "day": 3,
+                "en": "Stop overhead irrigation. Use drip only. Reduce field humidity.",
+                "ta": "மேல்நோக்கி நீர்பாசனம் நிறுத்தவும். சொட்டு நீர் மட்டும் பயன்படுத்தவும்."
+            },
+            {
+                "day": 4,
+                "en": "Second Ridomil spray. Check weather – delay if rain expected.",
+                "ta": "இரண்டாம் ரிடோமில் தெளிப்பு. மழை வரும் முன் செய்யவும்."
+            },
+            {
+                "day": 5,
+                "en": "Inspect every plant. Mark and remove any showing new symptoms.",
+                "ta": "ஒவ்வொரு செடியையும் சோதிக்கவும். புதிய அறிகுறி உள்ளவற்றை அகற்றவும்."
+            },
+            {
+                "day": 6,
+                "en": "If spread stopped, apply copper fungicide as protectant.",
+                "ta": "பரவல் நின்றால் செம்பு பூஞ்சைக்கொல்லி தடுப்பாக தெளிக்கவும்."
+            },
+            {
+                "day": 7,
+                "en": "Assess crop loss. Plan replanting with resistant variety next season.",
+                "ta": "பயிர் இழப்பை மதிப்பிடவும். அடுத்த சீசனில் எதிர்ப்பு திறன் வகை நடவு திட்டமிடவும்."
+            }
+        ]
+    },
+    "Potato___Late_blight": {
+        "days": [
+            {
+                "day": 1,
+                "en": "Remove infected foliage immediately. Do not leave on field.",
+                "ta": "நோயுற்ற இலைகளை உடனே அகற்றவும். வயலில் விடாதீர்கள்."
+            },
+            {
+                "day": 2,
+                "en": "Apply Cymoxanil + Mancozeb every 5 days during wet weather.",
+                "ta": "ஈரமான வானிலையில் சைமோக்சனில் + மேன்கோசெப் 5 நாட்களுக்கு ஒரு முறை தெளிக்கவும்."
+            },
+            {
+                "day": 3,
+                "en": "Hill/mound soil around plants to protect tubers from spores.",
+                "ta": "கிழங்குகளை வித்தியாசம் பாதுகாக்க மண் கொட்டி உயர்த்தவும்."
+            },
+            {
+                "day": 4,
+                "en": "Check tubers – if rotting, harvest early to save yield.",
+                "ta": "கிழங்குகளை சோதிக்கவும். அழுகினால் விரைவில் அறுவடை செய்யவும்."
+            },
+            {
+                "day": 5,
+                "en": "Third spray if wet weather continues. Alternate fungicide class.",
+                "ta": "மழை தொடர்ந்தால் மூன்றாவது தெளிப்பு. மாறுகிற மருந்து பயன்படுத்தவும்."
+            },
+            {
+                "day": 6,
+                "en": "Assess damage. Harvest if more than 50% foliage destroyed.",
+                "ta": "சேதத்தை மதிப்பிடவும். 50%க்கு மேல் இலை அழிந்தால் அறுவடை செய்யவும்."
+            },
+            {
+                "day": 7,
+                "en": "Post-harvest: Clean equipment. Plant resistant varieties next season.",
+                "ta": "அறுவடைக்கு பின்: கருவிகளை சுத்தம் செய்யவும். அடுத்த சீசனில் எதிர்ப்பு வகை நடவு செய்யவும்."
+            }
+        ]
+    },
+    "Tomato___healthy": {
+        "days": [
+            {
+                "day": 1,
+                "en": "Plant is healthy! Apply balanced NPK fertilizer (19:19:19) for continued growth.",
+                "ta": "செடி ஆரோக்கியமாக உள்ளது! வளர்ச்சிக்கு NPK உரம் இடவும்."
+            },
+            {
+                "day": 2,
+                "en": "Preventive: Spray neem oil (2ml/L) to ward off fungal spores.",
+                "ta": "தடுப்பு: பூஞ்சை வராமல் தடுக்க வேப்பெண்ணெய் தெளிக்கவும்."
+            },
+            {
+                "day": 3,
+                "en": "Check irrigation – tomatoes need consistent watering, not flooding.",
+                "ta": "நீர்பாசனம் சோதிக்கவும் – நேர்த்தியான நீர் தேவை, வெள்ளமாக்காதீர்கள்."
+            },
+            {
+                "day": 4,
+                "en": "Stake plants if not already done. Improves airflow and reduces disease risk.",
+                "ta": "செடிகளை கட்டாவிட்டால் இன்று கட்டவும். நோய் அபாயம் குறையும்."
+            },
+            {
+                "day": 5,
+                "en": "Remove suckers (side shoots) to focus energy on fruit production.",
+                "ta": "பக்க கிளைகளை அகற்றி கனி உற்பத்தியில் ஆற்றல் திரட்டவும்."
+            },
+            {
+                "day": 6,
+                "en": "Check for early pest signs: aphids, whitefly. Spray if found.",
+                "ta": "பூச்சி அறிகுறிகளை சோதிக்கவும். இருந்தால் மருந்து தெளிக்கவும்."
+            },
+            {
+                "day": 7,
+                "en": "Weekly review complete. Continue monitoring. Great job keeping the crop healthy!",
+                "ta": "வாரக் கண்காணிப்பு முடிந்தது. பயிரை ஆரோக்கியமாக வைத்திருக்கிறீர்கள் – வாழ்த்துக்கள்!"
+            }
+        ]
+    }
+}
